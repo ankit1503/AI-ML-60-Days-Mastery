@@ -1,69 +1,43 @@
-# Day 35 — Attention Maps
+# Day 35 — Attention Maps: Reading, Visualizing, and Interpreting Them
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** You completed the attention-map chapter in your earlier ViT study. This expanded reference makes tensor interpretation and limitations explicit.
 
-## Learning outcomes
-Explain the core concepts, work through the equation, run the example, and connect the topic to image segmentation.
+## 1. What an attention map contains
+For one attention head, weights typically have shape (B,L_query,L_key); retaining heads gives (B,H,L_query,L_key). Each query row is a distribution over key positions after softmax.
 
-## 1. Core concepts
-Attention weights show how a query distributes weight over key positions in one head/layer. For ViT, patch-to-patch weights can be reshaped to a spatial grid. These are diagnostics, not complete causal explanations. Aggregating heads/layers can hide important differences.
+For ViT with L=196 patch tokens, one head's map is (196,196). Row i indicates how query patch i weights each key patch.
 
-## 2. Equation / worked example
-For 196 patches, a row of 196 weights reshapes to 14×14. Class-token attention uses its query row and patch columns.
+## 2. Extract and reshape one row
+    # attn: (B, heads, tokens, tokens)
+    one_head = attn[0, 0]          # (L,L)
+    query_weights = one_head[20]   # (L,)
+    patch_grid = query_weights.reshape(14, 14)
 
-## 3. Hands-on implementation
-```python
-import torch
-attn=torch.rand(1,4,197,197).softmax(-1)
-heat=attn[0,:,0,1:].mean(0).reshape(14,14)
-print(heat.shape)
-```
+If a class token exists, token indices and grid size must account for it. Remove the class-token row/column before reshaping patch-to-patch weights. Do not reshape 197 tokens directly into a 14×14 grid.
 
-## 4. Practical exercises
-1. Extract attention weights
-2. reshape to patch grid
-3. compare one head with mean heads
-4. state interpretability limits.
+## 3. What visualization does and does not mean
+Attention maps help inspect information routing. They do not prove that a region caused a prediction, nor do they equal object boundaries. A model combines attention with MLP transformations, residual pathways and multiple layers. Different heads and layers may show different patterns.
 
-## 5. SAM / mobile engineering connection
-Keep image preprocessing, coordinate transforms, tensor layout, dtype, and output postprocessing explicit. Validate against a trusted reference implementation. For mobile, measure encoder/decoder latency, memory, and end-to-end response on the actual device.
+Useful inspection:
+- inspect individual heads and layers;
+- compare early and late layers;
+- average heads only when losing head-specific detail is acceptable;
+- compare attention with input images and ground-truth masks;
+- use perturbation or attribution methods for stronger causal questions.
 
-## 6. Interview questions and answers
-**Q1. What is attention map?**
-Visualization of weights between query and key positions.
+## 4. Practical cautions
+Attention weights may be unavailable from optimized inference graphs if export omits them. Capturing them can increase memory and runtime. In a mobile app, attention visualization is usually a debugging/research feature, not a production requirement.
 
-**Q2. Why reshape ViT attention?**
-Patch tokens correspond to a 2-D grid.
+## 5. Interview questions
+1. Shape of one ViT attention matrix? (L,L) per head.
+2. Why reshape to a 2D grid? Patch tokens correspond to a spatial patch grid.
+3. Why remove a class token? It is not an image patch.
+4. Are attention weights explanations? Useful diagnostics, but not complete causal explanations.
+5. Why might mobile exports not expose attention? Optimized graphs may retain only required outputs.
 
-**Q3. What does one head show?**
-One attention subspace's token weighting.
+## Exercise
+For a 16×16 patch grid, how many tokens and what is one head's attention matrix size?
+**Answer:** 256 tokens; (256,256). With an extra class token, sequence length is 257 and patch-only weights must be sliced before reshaping.
 
-**Q4. Are attention weights full explanations?**
-No; they are diagnostics, not causal proof.
-
-**Q5. Why average heads?**
-Summarizes but can hide differences.
-
-**Q6. What is attention rollout?**
-A method combining attention across layers.
-
-**Q7. What does high weight mean?**
-Query assigns greater normalized weight to that key's value.
-
-**Q8. Does weight equal feature importance?**
-Not necessarily.
-
-**Q9. Why preserve patch order?**
-Map tokens back to image locations.
-
-**Q10. How help debugging?**
-Reveal focus on padding or unexpected regions.
-
-## 7. Self-check
-- [ ] I can explain the topic without reading.
-- [ ] I can derive or interpret the equation and shapes.
-- [ ] I ran or adapted the code.
-- [ ] I completed the exercises.
-- [ ] I can connect the topic to a segmentation pipeline.
-
-**Completion target:** 8/10 confidence. Repeat the lesson if needed.
+## Next lesson
+Day 36 connects Transformer vision encoders to SAM's image encoder and the promptable segmentation pipeline.
