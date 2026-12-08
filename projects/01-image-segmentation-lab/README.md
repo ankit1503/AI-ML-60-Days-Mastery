@@ -371,11 +371,12 @@ Try indices 1, 5 and 15. Look for missed parts, background incorrectly selected,
 
 PyTorch is convenient for experiments. A mobile app may use a different runtime. Exporting creates a representation another tool/runtime can consume.
 
-Optional ONNX export:
+Optional ONNX export (install the extra packages first):
 
+    python -m pip install -r requirements-onnx.txt
     python -m src.export_onnx --checkpoint artifacts/best_model.pt
 
-The export requires ONNX. It writes **artifacts/segmentation_model.onnx**.
+It writes **artifacts/segmentation_model.onnx**.
 
 An exported file is not automatically guaranteed to work on every runtime. Verify input/output names, shape, layout, dtype, numerical similarity against PyTorch, operator support, latency and memory.
 
