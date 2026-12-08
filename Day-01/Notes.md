@@ -1,181 +1,98 @@
-# Day 01 — AI, Machine Learning, and Deep Learning
+# Day 01 — What Is AI, Machine Learning, and Deep Learning?
 
-**Time:** 2–3 hours | **Level:** Beginner
+**Level:** Absolute beginner · **Time:** 2–3 hours
 
-**Outcome:** Explain AI/ML/DL, distinguish rule-based programming from learning, and identify where SAM fits.
+## Outcomes
+Distinguish AI, ML and DL; explain rule-based programming versus learning; identify data, model, loss and optimization; place the SAM project in the AI stack.
 
-## 1. The big picture
+## 1. Start with an image-segmentation example
+Imagine selecting the foreground object in a photograph. A rule-based program might mark pixels based on brightness or color thresholds. It can work in controlled conditions but fail when lighting, object shape or background changes.
 
-**Artificial Intelligence (AI)** is the broad field of building systems that perform tasks associated with intelligent behavior: perception, language understanding, planning, and decision-making.
+A machine-learning system learns patterns from examples. We provide images and labels (such as foreground masks), choose a model and objective, and optimize parameters. The trained model predicts a mask for a new image.
 
-**Machine Learning (ML)** is a subfield of AI. Instead of writing every decision rule manually, we provide examples and a learning algorithm so a system can infer patterns from data.
+The key difference is who supplies the decision logic:
+- Rule-based programming: developer writes explicit rules.
+- Machine learning: developer designs the learning procedure and objective; data helps determine parameters.
+- Deep learning: learned function is represented by a multi-layer neural network.
 
-**Deep Learning (DL)** is a subfield of ML that uses neural networks with multiple layers to learn useful representations.
+## 2. AI, ML and DL
 
-```text
-Artificial Intelligence (AI)
-└── Machine Learning (ML)
-    └── Deep Learning (DL)
-```
+    Artificial Intelligence
+    ├── Search, planning, logic, expert systems
+    └── Machine Learning
+        ├── Classical ML: linear models, trees, SVMs
+        └── Deep Learning
+            ├── CNNs
+            ├── RNNs
+            └── Transformers / Vision Transformers
 
-This nesting is conceptual. Not every AI system uses ML, and not every ML system uses deep learning.
+AI is the broad field. ML is one approach to AI: learn patterns from data rather than manually encoding every case. DL is a family of ML methods using neural networks with multiple layers.
 
-## 2. Traditional programming vs ML
+A chess search engine can be AI without deep learning. Linear regression is ML but not deep learning. A Vision Transformer is deep learning and therefore also ML.
 
-Traditional programming:
+## 3. Four ingredients of a learning system
+1. Data: examples the system learns from.
+2. Model: a parameterized function mapping inputs to outputs.
+3. Loss/objective: numerical measure of prediction error.
+4. Optimization: procedure that adjusts parameters to reduce loss.
 
-```text
-Input + human-written rules → Output
-```
+    Input + label -> Model -> Prediction
+                         |         |
+                         +-- Loss -+
+                              |
+                       Optimizer updates
+                         model weights
 
-A programmer explicitly defines the logic. For example, a brightness filter can classify a pixel as bright if its value is above a chosen threshold.
+Training updates parameters using examples and gradients. Inference uses trained parameters to predict; ordinary inference does not update model weights.
 
-Machine learning:
+## 4. Formal view
+A model is f_theta(x), where x is input, theta is trainable parameters and f_theta(x) is prediction.
 
-```text
-Training examples + learning algorithm → Trained model
-New input + trained model → Prediction
-```
+Training searches for parameters that minimize average loss:
 
-For example, we provide labeled cat and dog images. A learning algorithm adjusts model parameters so predictions improve on examples the model has not seen.
+    theta* = argmin_theta (1/N) sum_i L(f_theta(x_i), y_i)
 
-The model does not learn a human-readable definition of a cat. It adjusts numerical parameters to capture patterns useful for the task.
+Here y_i is the expected answer. Understand the story: predict, measure error, adjust parameters, repeat.
 
-## 3. Essential vocabulary
+## 5. Where SAM fits
+Segment Anything is a deep-learning computer-vision model for promptable image segmentation. A user supplies a point, box or mask prompt. SAM uses an image encoder, prompt encoder and mask decoder to predict candidate masks.
 
-- **Data:** Examples used by a system, such as images.
-- **Feature:** Measurable input or representation used by a model. Deep learning can learn useful features automatically.
-- **Label:** Expected answer for a training example, such as a class or segmentation mask.
-- **Model:** A parameterized function mapping inputs to outputs.
-- **Parameter:** A learned numerical value inside a model.
-- **Training:** Adjusting parameters using data and an objective.
-- **Inference:** Using a trained model to produce a prediction for new input.
-- **Generalization:** Performing well on data not seen during training.
-- **Loss:** A numerical measure of prediction error.
-- **Epoch:** One pass through the training dataset.
+The mobile product is larger than the model:
+- Android/Kotlin UI collects image and prompt.
+- C++/JNI can bridge app code to native inference.
+- A runtime executes the exported model on CPU, GPU or NPU.
+- Pre/post-processing converts data to the expected formats.
+- UI renders the resulting mask.
 
-For segmentation, a sample can contain an RGB photograph as input and a pixel-level mask as its label.
+A correct model with incorrect preprocessing, tensor layout or coordinate scaling can still produce bad results.
 
-## 4. Where does SAM fit?
+## 6. Data splits
+- Training: used to calculate gradients and update parameters.
+- Validation: used to compare configurations and tune hyperparameters.
+- Test: held back for final, less-biased evaluation.
+- Production: real user inputs after deployment.
 
-Segment Anything Model (SAM) is a deep-learning computer-vision model for promptable image segmentation. Given an image and a prompt (such as a point or box), it predicts one or more masks.
+Repeatedly tuning against the test set leaks test information into development.
 
-```text
-Image ───────────────┐
-                     ├─> SAM ─> Predicted segmentation mask
-Point / box prompt ──┘
-```
+## 7. Common misunderstandings
+- AI always means neural networks: false.
+- A model learns without engineering: false; data, architecture, objective and evaluation are designed.
+- High training accuracy guarantees a good app: false; robustness, latency, memory and UX matter.
+- Inference means training: false.
 
-High-level architecture:
+## 8. Exercise with answers
+Classify: (1) brightness threshold rule, (2) decision tree fitted on labeled data, (3) CNN image classifier, (4) ViT using patch tokens.
+**Answers:** rule-based processing; classical ML; deep learning; deep learning.
 
-```text
-Image → Image Encoder → Image Embedding ───────────┐
-                                                    ├→ Mask Decoder → Mask(s)
-Point / Box / Mask Prompt → Prompt Encoder ─────────┘
-```
+## 9. Interview questions
+**What is AI vs ML vs DL?** AI is the broad field; ML learns from data; DL uses multi-layer neural networks.  
+**Can AI exist without ML?** Yes, for example symbolic reasoning or search.  
+**What is a model?** A parameterized function mapping inputs to predictions.  
+**Training vs inference?** Training updates parameters; inference uses fixed learned parameters.  
+**What makes a model production-ready?** Correct preprocessing, compatible runtime, bounded latency/memory, robust behavior and monitoring.
 
-For now, learn each block's purpose. Days 37–41 cover the architecture in detail.
+## Revision checklist
+Explain a learned parameter in plain language; draw the training loop; explain why SAM is deep learning and why the Android app around it is a larger system.
 
-## 5. How does a model learn?
-
-A model has parameters—numbers that influence its output.
-
-1. The model receives an input.
-2. It produces a prediction.
-3. A loss function compares the prediction with the expected answer.
-4. An optimizer adjusts parameters to reduce the loss.
-5. The process repeats across many examples.
-
-```text
-Input → Model → Prediction
-                  │
-Expected answer ──┴→ Loss → Parameter update → Repeat
-```
-
-Remember: **training adjusts parameters; inference uses learned parameters.**
-
-## 6. Three common learning setups
-
-- **Supervised learning:** Examples include expected labels. Example: images labeled cat or dog.
-- **Unsupervised learning:** Data has no explicit target labels; algorithms find structure. Example: grouping customers by behavior.
-- **Reinforcement learning:** An agent takes actions and receives rewards or penalties. Example: learning to navigate a simulated environment.
-
-SAM is generally used as a trained model at inference time. Its use is not reinforcement learning merely because a person supplies a prompt.
-
-## 7. Mini practical — rule-based classifier
-
-This is **not ML**; the threshold is explicitly chosen by the programmer.
-
-```python
-def classify_brightness(mean_pixel_value):
-    if mean_pixel_value > 127:
-        return "bright"
-    return "dark"
-
-print(classify_brightness(180))  # bright
-print(classify_brightness(60))   # dark
-```
-
-Try changing the threshold to 100. Test values 80, 100, 120, and 200. Explain why the code does not learn from examples.
-
-## 8. Interview questions and answers
-
-**1. What is AI?**  
-The field of building systems that perform tasks associated with intelligent behavior, such as perception, reasoning, language, and decision-making.
-
-**2. What is ML?**  
-A subset of AI where systems learn patterns from data to make predictions or decisions.
-
-**3. How is deep learning different from ML?**  
-Deep learning is ML based on multi-layer neural networks that learn representations from data.
-
-**4. Is every AI system based on ML?**  
-No. Rule-based expert systems and search/planning systems can be AI without ML.
-
-**5. What is a model?**  
-A parameterized mathematical function mapping input data to an output.
-
-**6. What is training?**  
-Adjusting model parameters using data and an objective such as minimizing loss.
-
-**7. What is inference?**  
-Using a trained model to produce predictions for new inputs.
-
-**8. Feature vs label?**  
-A feature is input information; a label is the target answer the model learns to predict.
-
-**9. What is generalization?**  
-The ability to perform well on data not seen during training.
-
-**10. Is SAM an AI, ML, or DL model?**  
-SAM is an AI system built using deep learning, which is a subset of ML.
-
-## 9. Exercises — complete before Day 02
-
-1. Draw the AI → ML → DL relationship and give an example of each.
-2. Explain traditional programming versus ML in your own words.
-3. Define data, feature, label, model, training, and inference.
-4. Describe the input and output of an image-segmentation model.
-5. Explain SAM's image encoder, prompt encoder, and mask decoder at a high level.
-6. Run and modify the brightness classifier.
-7. Write five interview answers without looking at this lesson.
-
-## 10. Self-assessment
-
-Score each item 0 (cannot explain) to 2 (can explain confidently):
-- [ ] I can explain AI, ML, and DL.
-- [ ] I can compare rule-based programming with ML.
-- [ ] I understand data, features, labels, and models.
-- [ ] I can distinguish training from inference.
-- [ ] I can explain SAM's high-level purpose and inputs/outputs.
-
-**Target:** 8/10 or higher.
-
-## Quick revision
-- AI is the broad field; ML is a subset of AI; DL is a subset of ML.
-- Traditional programs follow explicit rules; ML models learn patterns from examples.
-- Training adjusts parameters; inference uses the trained model.
-- SAM is a promptable image-segmentation model.
-- SAM's high-level blocks are image encoder, prompt encoder, and mask decoder.
-
-**Next:** Day 02 — Numbers, vectors, matrices, and tensors.
+## Next lesson
+Day 02 introduces scalars, vectors, matrices and tensors—the language used to describe images, embeddings and attention.
