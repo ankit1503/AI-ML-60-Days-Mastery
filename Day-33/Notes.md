@@ -1,69 +1,61 @@
-# Day 33 — Transformer Encoder and Decoder
+# Day 33 — Transformer Encoder and Decoder Blocks
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** You have studied Transformer blocks and GPT decoder architecture. This is the detailed architecture reference.
 
-## Learning outcomes
-Explain the core concepts, work through the equation, run the example, and connect the topic to image segmentation.
+## 1. What a Transformer block does
+An attention sublayer mixes information across token positions. An MLP then transforms each token representation independently (the same MLP weights are applied at every position). Residual connections preserve a path for the original representation, and normalization stabilizes optimization.
 
-## 1. Core concepts
-A Transformer layer commonly contains multi-head attention, residual connections, layer normalization, and a feed-forward network. Encoder attention is usually bidirectional. Decoder self-attention may be causal and may use cross-attention to encoder outputs. Exact pre/post-norm ordering varies.
+A common pre-normalization encoder block is:
 
-## 2. Equation / worked example
-Pre-norm block: x←x+Attention(LN(x)); x←x+MLP(LN(x)).
+    x = x + SelfAttention(LayerNorm(x))
+    x = x + MLP(LayerNorm(x))
 
-## 3. Hands-on implementation
-```python
-import torch
-import torch.nn as nn
-layer=nn.TransformerEncoderLayer(32,4,batch_first=True)
-enc=nn.TransformerEncoder(layer,2)
-print(enc(torch.randn(2,12,32)).shape)
-```
+Exact ordering differs across architectures. The original Transformer used a post-norm arrangement; many modern models use pre-norm.
 
-## 4. Practical exercises
-1. Draw an encoder block
-2. label attention/residual/norm/MLP
-3. explain causal masking.
+## 2. Residual connection
+A residual connection adds a sublayer's output to its input. The input and output shapes must match for direct addition. Residual paths help information and gradients flow through deep networks.
 
-## 5. SAM / mobile engineering connection
-Keep image preprocessing, coordinate transforms, tensor layout, dtype, and output postprocessing explicit. Validate against a trusted reference implementation. For mobile, measure encoder/decoder latency, memory, and end-to-end response on the actual device.
+## 3. Layer normalization
+LayerNorm normalizes feature values within each token's feature dimension (in a typical Transformer configuration), then applies learned scale and bias. It is different from BatchNorm, which uses batch/spatial statistics in common configurations.
 
-## 6. Interview questions and answers
-**Q1. What is a Transformer?**
-Architecture built around attention and feed-forward blocks.
+## 4. Feed-forward network (MLP)
+A common Transformer MLP expands feature width, applies a nonlinearity, then projects back:
 
-**Q2. What does encoder do?**
-Builds contextual input representations.
+    MLP(x) = W2 * activation(W1*x + b1) + b2
 
-**Q3. What does decoder do?**
-Produces outputs, often autoregressively.
+For d_model=768 and hidden width 3072, the MLP expands four times then returns to 768. Modern variants may use gated activations such as SwiGLU.
 
-**Q4. What is residual connection?**
-Adds block input to transformed output.
+## 5. Encoder vs decoder
+Encoder self-attention is commonly bidirectional: a token can attend to all allowed input positions. Decoder self-attention is often causal: position t cannot see future positions. Encoder-decoder architectures may also use cross-attention, where decoder queries attend to encoder outputs.
 
-**Q5. Why layer normalization?**
-Stabilizes activation scales.
+## 6. GPT decoder and next-token prediction
+Given tokens [t1,t2,t3,t4], training input may be [t1,t2,t3] and targets [t2,t3,t4]. The causal mask prevents position t from using future tokens. Cross-entropy compares predicted next-token distributions with targets.
 
-**Q6. What is Transformer MLP?**
-Per-token feed-forward network.
+## 7. PyTorch encoder example
+    import torch
+    import torch.nn as nn
 
-**Q7. What is causal mask?**
-Prevents attending to future positions.
+    layer = nn.TransformerEncoderLayer(
+        d_model=32, nhead=4, batch_first=True
+    )
+    encoder = nn.TransformerEncoder(layer, num_layers=2)
+    x = torch.randn(2, 12, 32)
+    y = encoder(x)
+    print(y.shape)  # (2,12,32)
 
-**Q8. What is cross-attention?**
-Decoder queries attend to encoder outputs.
+This is a reference implementation, not a byte-for-byte reproduction of GPT or SAM blocks.
 
-**Q9. What is pre-norm?**
-Normalize before the sublayer.
+## 8. Interview questions
+1. Why residual connections? Preserve information and improve gradient flow.
+2. What does LayerNorm normalize? Feature values within each token in common Transformer usage.
+3. What does MLP do? Applies a learned nonlinear transformation independently at each token.
+4. Why causal mask? Prevent future-token leakage.
+5. Encoder vs decoder attention? Encoder commonly bidirectional; decoder commonly causal.
+6. What is cross-attention? Queries attend to keys/values from another representation sequence.
+7. Why can pre-norm help? It often improves optimization stability in deep Transformer stacks.
 
-**Q10. Do all vision Transformers use decoder?**
-No; many use encoder-only stacks.
+## Practical task
+Draw a pre-norm block and label both residual additions. Then explain why the MLP does not mix token positions while attention does.
 
-## 7. Self-check
-- [ ] I can explain the topic without reading.
-- [ ] I can derive or interpret the equation and shapes.
-- [ ] I ran or adapted the code.
-- [ ] I completed the exercises.
-- [ ] I can connect the topic to a segmentation pipeline.
-
-**Completion target:** 8/10 confidence. Repeat the lesson if needed.
+## Next lesson
+Day 34 applies this architecture to images by turning image patches into tokens.
