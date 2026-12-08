@@ -1,67 +1,55 @@
-# Day 36 — Transformers in Vision and SAM
+# Day 36 — Transformer Blocks, GPT Decoder, LLM Training, and Vision
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** Your recorded progress includes Transformer blocks, GPT decoder architecture and high-level LLM training. This chapter consolidates that work and bridges language Transformers to ViT and SAM.
 
-## Learning outcomes
-Explain the core concepts, work through the equation, run the example, and connect the topic to image segmentation.
+## 1. Encoder-style vs decoder-style Transformers
+A Transformer encoder commonly uses bidirectional self-attention: each token can attend to other allowed tokens in the input. A causal decoder uses a mask so position t cannot attend to future positions t+1 onward. This supports autoregressive next-token prediction.
 
-## 1. Core concepts
-Vision Transformers treat image regions as tokens and use attention for contextual representations. SAM's image encoder creates image embeddings; prompt encoder represents points/boxes/masks; mask decoder combines prompt and image information to produce masks and quality estimates. Exact tensor dimensions depend on variant/checkpoint.
+A GPT-style block commonly contains:
+- causal masked multi-head self-attention;
+- residual connection and normalization;
+- feed-forward MLP;
+- another residual/normalization path.
 
-## 2. Equation / worked example
-Conceptual: I→Eimg(I); p→Eprompt(p); M,Q=fdecoder(Eimg,Eprompt). M are mask logits; Q are predicted quality scores.
+Modern GPT variants may use pre-normalization, rotary position embeddings, grouped-query attention, gated MLPs and other changes. Do not assume every GPT has exactly the original Transformer paper's layout.
 
-## 3. Hands-on implementation
-```python
-image_tokens=256*64
-prompt_tokens=4
-print('image tokens',image_tokens,'prompt tokens',prompt_tokens)
-```
+## 2. Next-token training objective
+Given tokens [t1,t2,...,tL], inputs and labels are shifted:
+- input: t1, t2, ..., t(L-1)
+- target: t2, t3, ..., tL
 
-## 4. Practical exercises
-1. Draw SAM data flow
-2. explain why embeddings can be cached for repeated prompts
-3. identify each module's input/output.
+The model is trained to predict the next token at each position. Cross-entropy measures the difference between predicted vocabulary probabilities and the correct next token. During generation, the model repeatedly predicts a next-token distribution, selects a token, appends it and runs again. KV caching can avoid recomputing previous key/value states.
 
-## 5. SAM / mobile engineering connection
-Keep image preprocessing, coordinate transforms, tensor layout, dtype, and output postprocessing explicit. Validate against a trusted reference implementation. For mobile, measure encoder/decoder latency, memory, and end-to-end response on the actual device.
+## 3. High-level LLM training stages
+- Data preparation: collect, filter, deduplicate and tokenize data.
+- Pretraining: optimize next-token prediction on large corpora.
+- Supervised fine-tuning: train on curated instruction/response examples.
+- Preference alignment: use preference data and a suitable optimization method to improve response behavior.
+- Evaluation/deployment: test quality, safety, latency, throughput and memory.
 
-## 6. Interview questions and answers
-**Q1. Why use Transformers in vision?**
-Model long-range relationships between image tokens.
+This is a high-level pattern, not a universal recipe. Training pipelines vary.
 
-**Q2. What is image embedding?**
-Learned representation of image content.
+## 4. Why vision Transformers are related but not identical
+A ViT turns image patches into tokens. Transformer machinery processes those tokens. Unlike text, the input has 2D spatial structure, so patchification and positional information matter. Vision models may use encoder-only stacks, hybrid CNN/Transformer structures, windowed attention or specialized image encoders.
 
-**Q3. What is prompt encoder?**
-Converts user guidance into model embeddings.
+## 5. SAM connection
+SAM uses a ViT-family image encoder in the original architecture, but SAM is not simply GPT for images. It is a promptable segmentation system:
+- image encoder creates image features;
+- prompt encoder represents points, boxes and mask prompts;
+- mask decoder fuses image and prompt information to predict masks and quality scores.
 
-**Q4. What does mask decoder do?**
-Combines image and prompt information to predict masks.
+The image embedding can be reused for multiple prompts on the same image. This avoids rerunning the expensive image encoder for each interaction.
 
-**Q5. Why cache image embeddings?**
-Avoid recomputing encoder for unchanged image.
+## 6. Interview questions
+1. Why causal masking in GPT? Prevent future-token leakage during autoregressive prediction.
+2. What is next-token prediction? Predict token t(i+1) from preceding context.
+3. Why shift labels? Output at position i is trained against the next token.
+4. Why does ViT need patch embeddings? Convert image regions into a token sequence.
+5. Is SAM a generative language model? No, it is a promptable vision segmentation model.
+6. Benefit of caching SAM image embeddings? Avoid recomputing image features for each prompt on the same image.
 
-**Q6. What is promptable segmentation?**
-Segmentation guided by points, boxes, or masks.
+## Self-check
+Explain causal masking versus bidirectional encoder attention. Draw the shifted next-token training example. Then draw the SAM image encoder → prompt encoder + image embedding → mask decoder pipeline.
 
-**Q7. What are mask logits?**
-Raw per-pixel scores before thresholding.
-
-**Q8. What is predicted IoU?**
-Model-estimated mask quality.
-
-**Q9. Why distinguish SAM variants?**
-Architectures and efficiency/quality trade-offs differ.
-
-**Q10. What should mobile profile?**
-Encoder, decoder, preprocessing, postprocessing, memory, and end-to-end latency.
-
-## 7. Self-check
-- [ ] I can explain the topic without reading.
-- [ ] I can derive or interpret the equation and shapes.
-- [ ] I ran or adapted the code.
-- [ ] I completed the exercises.
-- [ ] I can connect the topic to a segmentation pipeline.
-
-**Completion target:** 8/10 confidence. Repeat the lesson if needed.
+## Next lesson
+The next section begins detailed SAM architecture study: image encoder, prompt encoder, mask decoder, tensor interfaces and prompt handling.
