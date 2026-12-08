@@ -1,71 +1,61 @@
-# Day 13 — Neurons and Perceptrons
+# Day 13 — Neurons, Perceptrons, Weights, and Bias
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** Your earlier beginner lesson introduced a neuron as a weighted sum plus bias and connected trainable weights to Transformer and LoRA parameters. This is the expanded reference chapter.
 
-## Learning outcomes
-By the end, you should be able to explain and apply the key ideas in this lesson, implement the small example, and connect the topic to an image-segmentation product pipeline.
+## 1. The artificial neuron
+A neuron multiplies each input by a learned weight, adds the results and a bias, then applies an activation:
 
-## 1. Core concepts
-A neuron computes a weighted sum of inputs plus bias, then applies an activation. A perceptron is a simple thresholding unit. Weights control input influence; bias shifts the decision boundary. A single linear neuron cannot represent every nonlinear relationship.
+    z = w1*x1 + w2*x2 + ... + wn*xn + b
+    a = activation(z)
 
-## 2. Worked example / key equation
-z=wᵀx+b; a=φ(z). For x=[2,1], w=[0.5,−1], b=0.2, z=1−1+0.2=0.2.
+Weights control each input's contribution. Bias shifts the pre-activation value independently of the input.
 
-## 3. Hands-on implementation
-Run this example and change the inputs. Install the required package if needed (NumPy, Pandas, scikit-learn, or PyTorch as imported).
+## 2. Numerical example
+Let x=[2,-1], w=[0.5,3], b=1.
+- Products: 0.5×2=1 and 3×(-1)=-3.
+- Sum plus bias: 1-3+1=-1.
+- ReLU output: max(0,-1)=0.
 
-```python
-import numpy as np
-x = np.array([2., 1.]); w = np.array([0.5, -1.]); b = 0.2
-z = w @ x + b
-print(z)
-```
+If bias becomes 3, z=1 and ReLU output becomes 1. Bias shifts the activation threshold.
 
-## 4. Practical exercises
-1. Calculate a neuron's output by hand
-2. draw a 2-input perceptron
-3. explain how changing bias moves a decision boundary.
+## 3. Perceptron vs modern neuron
+A classic perceptron uses a threshold activation for a binary decision. Modern networks commonly use differentiable activations such as ReLU, GELU, sigmoid or tanh, enabling gradient-based learning.
 
-## 5. Connection to computer vision and SAM
-These foundations appear throughout a segmentation system: images and embeddings are tensors; encoders are neural networks; training uses losses and gradients; inference executes the learned model; evaluation compares predicted masks with target masks. Keep track of tensor shapes, data preprocessing, and the distinction between training and deployment.
+## 4. From one neuron to a layer
+For batch matrix X of shape (B,in_features) and mathematical weight matrix W of shape (in_features,out_features):
 
-## 6. Interview questions and answers
-**Q1. What does a neuron compute?**
-Weighted sum plus bias followed by an activation.
+    Y = XW + b
 
-**Q2. What is a weight?**
-A learned coefficient controlling input influence.
+Output shape is (B,out_features). Each output column corresponds to one neuron. PyTorch nn.Linear stores weights as (out_features,in_features), so its implementation uses the equivalent transposed convention.
 
-**Q3. What is bias?**
-A learned additive offset.
+## 5. PyTorch example
+    import torch
+    import torch.nn as nn
 
-**Q4. What is a perceptron?**
-A simple thresholded linear classifier unit.
+    layer = nn.Linear(2, 3)
+    x = torch.tensor([[2.0, -1.0], [0.0, 4.0]])
+    y = layer(x)
+    print(y.shape)            # (2,3)
+    print(layer.weight.shape) # (3,2)
+    print(layer.bias.shape)   # (3,)
 
-**Q5. What is a decision boundary?**
-The input-space boundary separating predicted classes.
+## 6. Connection to Transformers and LoRA
+Transformer projections are linear layers. For input embedding X:
+Q=XW_Q, K=XW_K, V=XW_V.
 
-**Q6. Can one linear neuron solve XOR?**
-No, XOR is not linearly separable.
+LoRA adapts a frozen weight matrix by learning a low-rank update. A common form is W' = W + (alpha/r)BA. The base weight remains fixed; smaller A and B matrices are trainable. Understanding a simple neuron and linear layer is therefore a prerequisite for understanding parameter-efficient fine-tuning.
 
-**Q7. Why use activations?**
-To introduce nonlinear transformations.
+## 7. Check your understanding
+- If all weights are zero but bias is nonzero, can output be nonzero? Yes.
+- Does a weight of 0.9 always mean an input is important? No; scaling, other weights and network context matter.
+- Why use nonlinear activations? Stacked linear layers without nonlinearities collapse to one linear transformation.
 
-**Q8. What is a parameter?**
-A learnable model value such as a weight or bias.
+## 8. Interview questions
+1. What does bias do? Shifts pre-activation independently of input.
+2. Why nonlinear activations? They let networks represent nonlinear functions.
+3. Parameter vs hyperparameter? Parameters are learned; hyperparameters are configured.
+4. How do Transformers use linear layers? Q/K/V projections, output projections and MLPs.
+5. How does LoRA relate to weights? It adds a trainable low-rank update to selected frozen matrices.
 
-**Q9. What is a layer?**
-A group of computational units operating together.
-
-**Q10. What is a logit?**
-A raw model score before probability normalization.
-
-## 7. Self-check
-- [ ] I can explain the main idea without reading the notes.
-- [ ] I can work through the example by hand or explain each code line.
-- [ ] I completed the practical exercises.
-- [ ] I can explain one real application in a vision or mobile-inference pipeline.
-
-**Completion rule:** Aim for at least 8/10 confidence. If not, repeat the lesson and write down the confusing point before moving on.
-
-**Next lesson:** Continue to Day 14 in the roadmap.
+## Next lesson
+Continue with forward propagation and activation functions, then derive how gradients update weights.
