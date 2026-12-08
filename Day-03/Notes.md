@@ -1,72 +1,60 @@
 # Day 03 — Linear Algebra for Machine Learning
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** Linear algebra and vector operations have been part of your earlier Transformer learning. This chapter provides a rigorous reference for the operations that appear in embeddings, neural layers and attention.
 
-## Learning outcomes
-By the end, you should be able to explain and apply the key ideas in this lesson, implement the small example, and connect the topic to an image-segmentation product pipeline.
+## 1. Vectors and geometric meaning
+A vector is an ordered collection of numbers. It can represent a point, direction or feature representation. In ML, a 768-dimensional embedding is a vector with 768 learned features.
 
-## 1. Core concepts
-Vectors represent quantities with direction and magnitude. The dot product measures alignment and is used in linear layers and attention. Matrix multiplication composes linear transformations. Norms measure vector magnitude; orthogonality means dot product zero.
+For a=[1,2], its Euclidean length is sqrt(1²+2²)=sqrt(5).
 
-## 2. Worked example / key equation
-For a=[1,2], b=[3,4], a·b = 1×3 + 2×4 = 11. Euclidean norm ||a||₂ = sqrt(1²+2²)=sqrt(5).
+## 2. Dot product
+For a=[a1,...,an] and b=[b1,...,bn]:
 
-## 3. Hands-on implementation
-Run this example and change the inputs. Install the required package if needed (NumPy, Pandas, scikit-learn, or PyTorch as imported).
+    a·b = sum_i (a_i * b_i)
 
-```python
-import numpy as np
-a = np.array([1., 2.])
-b = np.array([3., 4.])
-print(a @ b)       # 11.0
-print(np.linalg.norm(a))
-```
+For a=[1,2] and b=[3,4], dot product = 1×3 + 2×4 = 11.
 
-## 4. Practical exercises
-1. Calculate a dot product by hand
-2. multiply a 2×2 matrix by a vector
-3. normalize a vector to unit length.
+The dot product is used in linear layers and attention. A large positive dot product often indicates alignment in the represented space, but its interpretation depends on learned projections and normalization.
 
-## 5. Connection to computer vision and SAM
-These foundations appear throughout a segmentation system: images and embeddings are tensors; encoders are neural networks; training uses losses and gradients; inference executes the learned model; evaluation compares predicted masks with target masks. Keep track of tensor shapes, data preprocessing, and the distinction between training and deployment.
+## 3. Norms and normalization
+L2 norm: ||x||2 = sqrt(sum_i x_i²).  
+L1 norm: ||x||1 = sum_i |x_i|.
 
-## 6. Interview questions and answers
-**Q1. What is a dot product?**
-Sum of pairwise products of vector elements.
+A unit-normalized vector is x/||x||2, provided the norm is nonzero. Normalization changes magnitude while preserving direction. Similarity comparisons may use dot product or cosine similarity:
 
-**Q2. Where is dot product used in ML?**
-Linear layers, similarity, and attention scores.
+    cosine(a,b) = (a·b) / (||a||2 ||b||2)
 
-**Q3. What is matrix multiplication?**
-Composition of linear maps with compatible dimensions.
+Cosine similarity focuses on angle rather than raw magnitude.
 
-**Q4. What is a norm?**
-A measure of vector magnitude.
+## 4. Matrices as transformations
+A matrix maps one vector space to another. If x has n features and W has shape (n,m), then xW produces m output features. A learned linear layer is a matrix transformation plus bias.
 
-**Q5. What is L2 norm?**
-Square root of the sum of squared components.
+Composition of matrices corresponds to composing linear transformations. Matrix multiplication is associative but not generally commutative: AB is usually not equal to BA.
 
-**Q6. What is normalization?**
-Rescaling values to a chosen scale or norm.
+## 5. Orthogonality
+Two vectors are orthogonal when their dot product is zero. Orthogonal directions have no projection onto one another. Orthogonality appears in geometry, initialization and some representation-learning methods.
 
-**Q7. What does orthogonal mean?**
-Two vectors have zero dot product.
+## 6. NumPy lab
+    import numpy as np
+    a = np.array([1., 2.])
+    b = np.array([3., 4.])
+    print(a @ b)                 # 11.0
+    print(np.linalg.norm(a))     # sqrt(5)
+    print(a / np.linalg.norm(a)) # unit vector
 
-**Q8. What is an identity matrix?**
-A matrix that leaves vectors unchanged.
+## 7. Connection to attention
+Attention calculates compatibility between queries and keys using dot products. If Q has shape (B,Lq,d) and K has shape (B,Lk,d), then QKᵀ produces (B,Lq,Lk). The dot product is the fundamental operation repeated for every query-key pair.
 
-**Q9. What is a transpose?**
-Interchanging rows and columns.
+## 8. Interview questions
+1. Dot product? Sum of pairwise component products.
+2. L2 norm? Euclidean magnitude.
+3. Cosine similarity vs dot product? Cosine normalizes magnitude and compares angle.
+4. Why matrix multiplication in neural networks? It applies learned linear transformations efficiently.
+5. Is matrix multiplication commutative? No, generally AB ≠ BA.
+6. What does orthogonal mean? Dot product is zero.
 
-**Q10. Why does attention use QK transpose?**
-To compute pairwise query-key compatibility scores.
+## Practice
+Compute dot([2,-1],[3,4]) = 6-4 = 2. Normalize [3,4]: norm 5, result [0.6,0.8].
 
-## 7. Self-check
-- [ ] I can explain the main idea without reading the notes.
-- [ ] I can work through the example by hand or explain each code line.
-- [ ] I completed the practical exercises.
-- [ ] I can explain one real application in a vision or mobile-inference pipeline.
-
-**Completion rule:** Aim for at least 8/10 confidence. If not, repeat the lesson and write down the confusing point before moving on.
-
-**Next lesson:** Continue to Day 04 in the roadmap.
+## Next lesson
+Day 04 develops probability and statistics used in model outputs, uncertainty, datasets and evaluation.
