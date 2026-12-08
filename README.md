@@ -22,7 +22,7 @@ A hands-on learning path through Machine Learning, Deep Learning, Computer Visio
 
 The detailed chapter format is being built in-place (not just a topic outline). Each expanded chapter includes conceptual explanations, worked examples, tensor/shape reasoning where relevant, runnable code, SAM/mobile connections, exercises and interview questions. Previously studied topics are marked inside their relevant day so they can be revised and extended rather than restarted.
 
-**Expanded in the current rebuild:** Days 01–03, 13, 29–37. These include your recorded prior work on linear algebra, embeddings, Q/K/V, attention, Transformer blocks, GPT decoder/LLM training, ViT patch embeddings/attention maps and SAM architecture. Remaining day folders are still being expanded; do not treat the repository as fully detailed yet.
+**Expanded in the current rebuild:** Days 01–06, 13, and 29–37. Prior study markers are included for embeddings, Q/K/V, attention, Transformer blocks, GPT decoder/LLM training, ViT patch embeddings/attention maps and SAM architecture. Other day folders still need the same depth; do not treat the repository as fully detailed yet.
 
 ## Curriculum
 - Days 01–06: Mathematics and Python
@@ -34,10 +34,15 @@ The detailed chapter format is being built in-place (not just a topic outline). 
 - Days 46–54: Model export and mobile deployment
 - Days 55–60: Interview preparation
 
-## Running project
-`Image → preprocessing → image encoder → image embeddings → prompt encoder → mask decoder → post-processing → mobile app`
+## Practical capstone project
 
-The deployment phase connects PyTorch models to ONNX and Android inference, including C++ integration concepts.
+**Start here:** [Project 01 — Build an Image Segmentation System From Zero](projects/01-image-segmentation-lab/README.md)
+
+This is a runnable, step-by-step project. It generates image/mask pairs, builds a small U-Net model, trains it with PyTorch, evaluates IoU/Dice, visualizes predictions, and optionally exports ONNX. It teaches the full image-to-mask learning loop before connecting the concepts to SAM and Android/C++ inference. The project also includes a [model contract](projects/01-image-segmentation-lab/model_contract.md), code, and tests.
+
+Use the [Code-First Playbook](CODE-FIRST-PLAYBOOK.md) alongside the daily lessons. The rule is: type the code, predict the output, run it, change it, debug it, then rebuild it without looking.
+
+The production-style path you will study later is `Image → preprocessing → image encoder → image embeddings → prompt encoder → mask decoder → post-processing → mobile app`. The deployment phase connects PyTorch models to ONNX and Android inference, including C++ integration concepts.
 
 ## Progress tracker
 - [ ] Days 01–06: Foundations
