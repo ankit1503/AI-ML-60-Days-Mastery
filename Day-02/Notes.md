@@ -343,3 +343,175 @@ You are ready for Day 3 when you can:
 ## 22. Preview of Day 3
 
 Tomorrow we move from storing numbers to performing calculations with them. We will study vectors, dot products, matrix multiplication and why neural networks use these operations to transform input features. This is the mathematical foundation for embeddings and attention later in the course.
+
+
+---
+
+# 23. Assignment solutions — Day 2
+
+Try the assignment yourself first. Then use these worked answers to compare your approach. The aim is to understand why each line is present, not just copy the final program.
+
+## 23.1 Complete solution: day2_image_lab.py
+
+    import numpy as np
+
+    # Task 1: A scalar is one single value.
+    pixel_brightness = 180
+    print("Scalar:", pixel_brightness)
+    print("Scalar type:", type(pixel_brightness))
+
+    # Task 2: A Python list containing six pixel values.
+    pixel_values = [0, 50, 100, 150, 200, 255]
+    print("Python list:", pixel_values)
+
+    # Task 3: Convert the list to a NumPy array of unsigned 8-bit integers.
+    pixels_array = np.array(pixel_values, dtype=np.uint8)
+    print("NumPy array:", pixels_array)
+    print("Array dtype:", pixels_array.dtype)
+    print("Array shape:", pixels_array.shape)
+
+    # Task 4: Create a 2-row by 3-column grayscale image.
+    gray_image = np.array([
+        [0, 50, 100],
+        [150, 200, 255]
+    ], dtype=np.uint8)
+
+    # Task 5: Inspect shape, dtype, first pixel and last pixel.
+    print("\nGrayscale image:")
+    print(gray_image)
+    print("Shape:", gray_image.shape)
+    print("Dtype:", gray_image.dtype)
+    print("First pixel:", gray_image[0, 0])
+    print("Last pixel:", gray_image[1, 2])
+
+    # Task 6: Create a 2x3 RGB image in HWC layout.
+    # Axis 0 = height, axis 1 = width, axis 2 = RGB channels.
+    rgb_image = np.zeros((2, 3, 3), dtype=np.uint8)
+
+    # Set the pixel at row 0, column 0 to pure red.
+    rgb_image[0, 0] = [255, 0, 0]
+
+    print("\nRGB image shape (HWC):", rgb_image.shape)
+    print("Red pixel:", rgb_image[0, 0])
+
+    # Task 7: Reorder axes from HWC to CHW.
+    # New axis 0 = channels, axis 1 = height, axis 2 = width.
+    chw_image = np.transpose(rgb_image, (2, 0, 1))
+    print("RGB image shape (CHW):", chw_image.shape)
+
+    # Task 8: Stack two copies along a new first axis (batch axis).
+    # Batch axis 0 = image number.
+    image_batch = np.stack([chw_image, chw_image], axis=0)
+    print("Batch shape (NCHW):", image_batch.shape)
+
+    # Task 9 and 10: A helper to explain the structure of an array.
+    def inspect_image(array, name):
+        print("\nInspecting:", name)
+        print("Shape:", array.shape)
+        print("Dtype:", array.dtype)
+        print("Number of dimensions:", array.ndim)
+        print("Total elements:", array.size)
+
+    inspect_image(gray_image, "grayscale image")
+    inspect_image(rgb_image, "RGB HWC image")
+    inspect_image(image_batch, "two-image NCHW batch")
+
+## 23.2 Expected output
+
+The exact formatting of NumPy's type name can vary slightly by version, but the values and shapes should match.
+
+    Scalar: 180
+    Scalar type: <class 'int'>
+    Python list: [0, 50, 100, 150, 200, 255]
+    NumPy array: [  0  50 100 150 200 255]
+    Array dtype: uint8
+    Array shape: (6,)
+
+    Grayscale image:
+    [[  0  50 100]
+     [150 200 255]]
+    Shape: (2, 3)
+    Dtype: uint8
+    First pixel: 0
+    Last pixel: 255
+
+    RGB image shape (HWC): (2, 3, 3)
+    Red pixel: [255   0   0]
+    RGB image shape (CHW): (3, 2, 3)
+    Batch shape (NCHW): (2, 3, 2, 3)
+
+    Inspecting: grayscale image
+    Shape: (2, 3)
+    Dtype: uint8
+    Number of dimensions: 2
+    Total elements: 6
+
+    Inspecting: RGB HWC image
+    Shape: (2, 3, 3)
+    Dtype: uint8
+    Number of dimensions: 3
+    Total elements: 18
+
+    Inspecting: two-image NCHW batch
+    Shape: (2, 3, 2, 3)
+    Dtype: uint8
+    Number of dimensions: 4
+    Total elements: 36
+
+## 23.3 Explanation of the important lines
+
+- np.array(..., dtype=np.uint8) creates a NumPy array and stores each value as an unsigned 8-bit integer.
+- gray_image.shape is (2,3): two rows and three columns.
+- gray_image[0,0] selects the top-left pixel. Python indexes start at zero.
+- rgb_image has shape (2,3,3): two rows, three columns, and three colour channels.
+- rgb_image[0,0] returns the three channel values for the first pixel: red, green and blue.
+- np.transpose(rgb_image, (2,0,1)) changes the axis order from HWC to CHW.
+- np.stack([...], axis=0) creates a new first dimension containing the two images.
+- array.ndim reports the number of axes.
+- array.size reports the total number of stored elements, which is the product of all dimensions.
+
+## 23.4 How to calculate the expected shapes yourself
+
+For the RGB image:
+- HWC = (2,3,3)
+- Total elements = 2 × 3 × 3 = 18
+
+After transpose:
+- CHW = (3,2,3)
+- Total elements remain 3 × 2 × 3 = 18. Transpose changes axis order, not the number of values.
+
+After stacking two copies:
+- NCHW = (2,3,2,3)
+- Total elements = 2 × 3 × 2 × 3 = 36
+
+The batch contains two images, so the number of elements doubles from 18 to 36.
+
+## 23.5 Common errors and how to fix them
+
+**Error: ModuleNotFoundError: No module named 'numpy'**
+
+Install NumPy in the Python environment you are using:
+
+    python -m pip install numpy
+
+**Error: IndexError when reading a pixel**
+
+Check that the row and column indices exist. For a shape (2,3), valid row indices are 0 and 1; valid column indices are 0, 1 and 2.
+
+**Unexpected shape after transpose**
+
+Print the original shape first. For HWC, use np.transpose(image, (2,0,1)). The axis order tuple says which original axis becomes each new axis.
+
+**RGB values look like separate rows after conversion**
+
+That is expected in CHW layout: the first axis now selects the colour channel. For example, chw_image[0] is the red-channel 2D image.
+
+## 23.6 What you should be able to explain after the solution
+
+1. Why does the RGB image have 18 elements? Because 2 × 3 × 3 = 18.
+2. Why does transpose preserve 18 elements? It only reorders the axes.
+3. Why does the batch have 36 elements? It contains two copies of an 18-element image.
+4. Why is the batch shape (2,3,2,3)? Batch size 2, channels 3, height 2, width 3.
+5. What does the red pixel [255,0,0] mean? Maximum red, zero green and zero blue.
+
+**Learning rule:** First try to write the code from memory. Then compare it with this solution. If your output differs, identify the first line where your result diverges and inspect the shape and dtype there.
