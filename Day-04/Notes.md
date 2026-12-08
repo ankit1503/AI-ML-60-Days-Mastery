@@ -70,3 +70,33 @@ Predicting the majority class can score highly while missing minority examples.
 **Completion rule:** Aim for at least 8/10 confidence. If not, repeat the lesson and write down the confusing point before moving on.
 
 **Next lesson:** Continue to Day 05 in the roadmap.
+
+
+## Coding ladder: calculate statistics yourself
+
+Start with a small list. First write the calculations using ordinary Python, then use NumPy to check your answer.
+
+    numbers = [2, 4, 4, 10]
+    mean_value = sum(numbers) / len(numbers)
+    print(mean_value)  # 5.0
+
+The mean is the total divided by the number of values.
+
+Next, calculate the median. Sorting puts the values in order. With an even number of values, take the average of the two middle values.
+
+    numbers = sorted([2, 4, 4, 10])
+    middle = len(numbers) // 2
+    median_value = (numbers[middle - 1] + numbers[middle]) / 2
+    print(median_value)  # 4.0
+
+Now use NumPy to verify:
+
+    import numpy as np
+    values = np.array([2, 4, 4, 10], dtype=float)
+    print(np.mean(values))
+    print(np.median(values))
+    print(np.std(values))
+
+**Extend it:** Write a function called class_balance that takes a list of 0/1 labels and returns the percentage of positive labels. Test it with an empty list and decide how your function should behave. A good solution should raise a clear ValueError for empty input and reject values other than 0 and 1.
+
+**Why it matters:** Later you will use the same skill to inspect segmentation datasets—for example, how many images contain foreground masks and how many masks are almost empty.
