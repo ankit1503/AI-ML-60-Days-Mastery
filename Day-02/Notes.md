@@ -107,3 +107,53 @@ Image libraries often use HWC; PyTorch commonly uses NCHW. Text embeddings often
 
 ## Next lesson
 Day 03 develops linear algebra operations and explains how matrix multiplication becomes a learned transformation inside a neural network.
+
+
+## 13. Coding ladder: from one number to image tensors
+
+The goal is to become comfortable inspecting shapes before using big models.
+
+### Step A — One value, one variable
+
+    pixel_brightness = 180
+    print(pixel_brightness)
+    print(type(pixel_brightness))
+
+A variable is a named place to keep a value. type tells you what kind of value Python sees.
+
+### Step B — A list of pixel values
+
+    pixels = [12, 80, 120, 255]
+    print(pixels[0])      # first item; Python starts counting at zero
+    print(len(pixels))    # number of items
+
+### Step C — A NumPy array
+
+    import numpy as np
+    pixels = np.array([12, 80, 120, 255], dtype=np.uint8)
+    print(pixels.shape)   # (4,)
+    print(pixels.dtype)   # uint8
+
+### Step D — Turn it into a tiny grayscale image
+
+    image = np.array([
+        [0, 50, 100],
+        [150, 200, 255]
+    ], dtype=np.uint8)
+    print(image.shape)  # (2,3): 2 rows, 3 columns
+    print(image[0, 1])  # 50: row 0, column 1
+
+### Step E — Turn it into a batch
+
+    batch = np.stack([image, image])
+    print(batch.shape)   # (2,2,3): batch, height, width
+
+### Step F — Practice reading shapes
+Write down the meaning of every axis before running these:
+- (1,3,224,224) — one RGB image, channels first.
+- (8,3,224,224) — eight RGB images.
+- (2,196,768) — batch of 2 sequences, 196 tokens each, each token 768 values wide.
+
+**Independent task:** Create a 3×4 array with numbers 0 through 11, print its shape, select the second row, and select the third column. Then stack two copies into a batch.
+
+**Check yourself:** If the output says (2,3,4), there are 2 groups, each with 3 rows and 4 columns. Total elements = 2×3×4 = 24.
