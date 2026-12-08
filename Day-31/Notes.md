@@ -1,69 +1,75 @@
 # Day 31 — Self-Attention and Multi-Head Attention
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** You have studied self-attention and multi-head attention. This is the expanded chapter for concepts, tensor shapes and implementation details.
 
-## Learning outcomes
-Explain the core concepts, work through the equation, run the example, and connect the topic to image segmentation.
+## 1. Self-attention
+In self-attention, a sequence attends to itself. Given X, the model projects it into Q, K and V. Each token's query compares against the keys of all tokens, then uses the resulting weights to aggregate their values.
 
-## 1. Core concepts
-Self-attention models interactions among tokens in one sequence. Multi-head attention projects into several subspaces, attends in parallel, concatenates results, then projects. Heads can learn different relationships. Full attention has quadratic token-count cost.
+Each token can incorporate contextual information from other positions. The representation after attention is context-aware: the same token can produce a different output depending on its surrounding sequence.
 
-## 2. Equation / worked example
-MultiHead=Concat(head1,…,headh)WO; head dimension is commonly dmodel/h.
+## 2. Why multiple heads?
+A single attention operation learns pairwise relationships in one projected space. Multi-head attention runs several attention operations in parallel. Different heads can learn different relationships, though specialization is learned rather than manually assigned.
 
-## 3. Hands-on implementation
-```python
-import torch
-import torch.nn as nn
-m=nn.MultiheadAttention(32,4,batch_first=True)
-x=torch.randn(2,10,32); y,w=m(x,x,x)
-print(y.shape,w.shape)
-```
+head_i = Attention(XW_i^Q, XW_i^K, XW_i^V)
+MHA(X) = Concat(head_1,...,head_h)W^O
 
-## 4. Practical exercises
-1. Run PyTorch MHA
-2. inspect output/weight shapes
-3. explain head dimension and cost.
+If d_model=768 and h=12, a common design uses d_head=64. Concatenation returns width 12×64=768.
 
-## 5. SAM / mobile engineering connection
-Keep image preprocessing, coordinate transforms, tensor layout, dtype, and output postprocessing explicit. Validate against a trusted reference implementation. For mobile, measure encoder/decoder latency, memory, and end-to-end response on the actual device.
+## 3. Shape walkthrough
+Input: (B,L,d_model) = (2,10,768).
+After Q/K/V projection and head split: (B,h,L,d_head) = (2,12,10,64).
+Scores per head: (2,12,10,10).
+Weighted values: (2,12,10,64).
+Merge heads: (2,10,768).
+Output projection: (2,10,768).
 
-## 6. Interview questions and answers
-**Q1. What is self-attention?**
-Q/K/V come from the same sequence.
+The number of heads changes how representation is partitioned; it does not necessarily increase total model width.
 
-**Q2. What is multi-head attention?**
-Several attention operations in parallel subspaces.
+## 4. Head splitting and merging
+    import torch
 
-**Q3. Why multiple heads?**
-Capture different token relationships.
+    B, L, D, H = 2, 10, 768, 12
+    Dh = D // H
+    q = torch.randn(B, L, D)
+    q = q.view(B, L, H, Dh).transpose(1, 2)
+    print(q.shape)  # (B,H,L,Dh)
 
-**Q4. What is head dimension?**
-Feature width assigned to each head.
+    merged = q.transpose(1, 2).contiguous().view(B, L, D)
+    print(merged.shape)  # (B,L,D)
 
-**Q5. Why concatenate heads?**
-Combine their outputs.
+After transpose, contiguous() creates a contiguous representation when needed for view. reshape may return a view or a copy depending on layout.
 
-**Q6. What is output projection?**
-Learned transformation after concatenation.
+## 5. PyTorch reference implementation
+    import torch
+    import torch.nn as nn
 
-**Q7. What is cross-attention?**
-Queries attend to another source's keys/values.
+    mha = nn.MultiheadAttention(embed_dim=64, num_heads=4, batch_first=True)
+    x = torch.randn(2, 10, 64)
+    out, weights = mha(x, x, x, need_weights=True)
+    print(out.shape)  # (2,10,64)
 
-**Q8. Do heads share projections?**
-Standard MHA uses distinct learned projections.
+Weights are commonly averaged over heads by default. In supported PyTorch versions, average_attn_weights=False returns per-head weights; check the installed API.
 
-**Q9. What is full-attention complexity?**
-O(L²) pairwise token interactions.
+## 6. Cost and limitations
+Dense attention score computation is approximately proportional to B × h × L² × d_head. The score matrix itself has B × h × L² entries. Increasing image resolution or reducing patch size can make ViT attention expensive.
 
-**Q10. Why do small ViT patches cost more?**
-They increase token count quadratically in attention.
+## 7. Common misconceptions
+- Multiple heads are not multiple independent models; they are parallel subspaces within one layer.
+- Heads are not guaranteed to correspond to human-readable concepts.
+- Attention weights are not automatically explanations of model decisions.
+- Head concatenation is normally designed to return d_model width, but variants can differ.
 
-## 7. Self-check
-- [ ] I can explain the topic without reading.
-- [ ] I can derive or interpret the equation and shapes.
-- [ ] I ran or adapted the code.
-- [ ] I completed the exercises.
-- [ ] I can connect the topic to a segmentation pipeline.
+## 8. Interview questions
+1. Purpose of multiple heads? Learn relationships in multiple representation subspaces.
+2. Why split d_model across heads? Control total width while parallelizing attention.
+3. Output shape before merging? (B,H,L,d_head).
+4. Why contiguous after transpose? Ensure compatible memory layout for view.
+5. Main sequence-length cost? Quadratic pairwise interactions.
+6. Is one head always interpretable? No.
 
-**Completion target:** 8/10 confidence. Repeat the lesson if needed.
+## Practice
+For d_model=512 and h=8, calculate d_head. For batch 4 and sequence length 20, give split Q shape.
+**Answer:** d_head=64; Q shape=(4,8,20,64).
+
+## Next lesson
+Day 32 adds position information. Without it, attention alone does not inherently encode order or spatial arrangement.
