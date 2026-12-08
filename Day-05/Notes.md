@@ -70,3 +70,48 @@ Rule for differentiating composed functions.
 **Completion rule:** Aim for at least 8/10 confidence. If not, repeat the lesson and write down the confusing point before moving on.
 
 **Next lesson:** Continue to Day 06 in the roadmap.
+
+
+## Coding ladder: implement gradient descent yourself
+
+The simplest useful example is a function whose minimum is easy to know. Let loss(w) = (w-3)^2. The best value is w=3 because the loss becomes zero there.
+
+### Step A — Write the loss function
+
+    def loss(w):
+        return (w - 3) ** 2
+
+### Step B — Write its derivative
+
+    def gradient(w):
+        return 2 * (w - 3)
+
+### Step C — Update one parameter
+
+    w = 0.0
+    learning_rate = 0.1
+    grad = gradient(w)
+    w = w - learning_rate * grad
+    print(w)  # 0.6
+
+### Step D — Repeat the process
+
+    w = 0.0
+    for step in range(20):
+        grad = gradient(w)
+        w = w - 0.1 * grad
+        print(step, w, loss(w))
+
+Notice that w moves toward 3 and the loss becomes smaller. Try learning rates 0.001, 0.1 and 1.1. Compare how quickly the value moves and whether it behaves sensibly.
+
+### Step E — Check the derivative numerically
+
+    def numerical_gradient(function, x, epsilon=1e-5):
+        return (function(x + epsilon) - function(x - epsilon)) / (2 * epsilon)
+
+    print(numerical_gradient(loss, 2.0))
+    print(gradient(2.0))
+
+The two answers should be close. This finite-difference check is a useful debugging technique when you later implement custom operations.
+
+**Independent task:** Change the loss to (w+2)^2. Predict the minimum, run gradient descent and verify that w moves toward -2.
