@@ -1,69 +1,78 @@
-# Day 30 — Scaled Dot-Product Attention
+# Day 30 — Scaled Dot-Product Attention, Step by Step
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** QK transpose, scaling, softmax and weighted aggregation. This chapter expands the numerical derivation and masking details.
 
-## Learning outcomes
-Explain the core concepts, work through the equation, run the example, and connect the topic to image segmentation.
+## 1. The complete operation
+Attention(Q,K,V) = softmax((QKᵀ / √d_k) + M)V
 
-## 1. Core concepts
-Compute QKᵀ, divide by √dk, apply softmax, then multiply by V. Q is Lq×dk, K is Lk×dk, V is Lk×dv; output is Lq×dv. Masks prevent attention to padding or future positions.
+Operations:
+1. Compare each query with every key using dot products.
+2. Divide scores by √d_k.
+3. Add an optional mask M.
+4. Apply softmax across the key axis.
+5. Use the weights to compute a weighted sum of value vectors.
 
-## 2. Equation / worked example
-S=QKᵀ/√dk; A=softmax(S+M); O=AV. Disallowed positions receive a very negative score before softmax.
+## 2. Numerical example
+Use q=[1,0], k1=[1,0], k2=[0,1], values v1=10 and v2=20, and d_k=2.
 
-## 3. Hands-on implementation
-```python
-import torch, math
-Q=torch.tensor([[1.,0.],[0.,1.]])
-K=Q.clone(); V=torch.tensor([[2.,0.],[0.,3.]])
-weights=(Q@K.T/math.sqrt(2)).softmax(-1)
-print(weights@V)
-```
+Raw dot products are [1,0]. Scaled scores are [1/√2,0], approximately [0.7071,0].
+Softmax gives approximately [0.670,0.330].
+Output = 0.670×10 + 0.330×20 = 13.30.
 
-## 4. Practical exercises
-1. Implement 2-token attention
-2. inspect shapes
-3. apply a mask and verify blocked positions receive near-zero weight.
+The query prefers key 1, but key 2 still contributes. Attention is a weighted combination, not necessarily a hard selection.
 
-## 5. SAM / mobile engineering connection
-Keep image preprocessing, coordinate transforms, tensor layout, dtype, and output postprocessing explicit. Validate against a trusted reference implementation. For mobile, measure encoder/decoder latency, memory, and end-to-end response on the actual device.
+## 3. Why divide by √d_k?
+If query and key components have roughly zero mean and unit variance, their dot product is a sum of d_k terms. Its variance tends to grow with d_k. Large scores can make softmax very peaked, yielding small gradients for most positions. Scaling helps keep score magnitudes manageable.
 
-## 6. Interview questions and answers
-**Q1. What are Q/K/V shapes?**
-Sequence length by feature dimension.
+## 4. Softmax
+For score vector s, softmax(s_i) = exp(s_i) / sum_j exp(s_j). It converts scores into nonnegative weights summing to one. Numerically stable implementations subtract the maximum score before exponentiation; this does not change the result.
 
-**Q2. Why scale scores?**
-Controls dot-product magnitude.
+## 5. Runnable PyTorch implementation
+    import math
+    import torch
 
-**Q3. What does softmax axis mean?**
-Normalize across keys for each query.
+    B, Lq, Lk, dk, dv = 2, 3, 4, 8, 6
+    q = torch.randn(B, Lq, dk)
+    k = torch.randn(B, Lk, dk)
+    v = torch.randn(B, Lk, dv)
 
-**Q4. What is attention mask?**
-Constraint on allowed query-key connections.
+    scores = q @ k.transpose(-2, -1) / math.sqrt(dk)
+    # (B,Lq,dk) @ (B,dk,Lk) -> (B,Lq,Lk)
+    weights = torch.softmax(scores, dim=-1)
+    out = weights @ v
+    # (B,Lq,Lk) @ (B,Lk,dv) -> (B,Lq,dv)
+    print(scores.shape, weights.shape, out.shape)
 
-**Q5. What is causal attention?**
-Each position sees only current and earlier positions.
+Expected shapes: (2,3,4), (2,3,4), (2,3,6).
 
-**Q6. What is padding mask?**
-Blocks padded tokens.
+## 6. Masks
+A mask prevents selected query-key pairs from receiving attention. A common implementation adds zero to allowed positions and a very negative value to blocked positions before softmax. Blocked positions then receive approximately zero weight.
+- Padding mask: ignore padding tokens.
+- Causal mask: prevent a token from looking at future tokens.
+- Application-specific mask: restrict attention according to architecture rules.
 
-**Q7. What is attention matrix?**
-Weights connecting query and key positions.
+Be explicit about mask shape and broadcasting. A wrong axis order can silently block the wrong positions.
 
-**Q8. What is output shape?**
-Query length by value dimension.
+## 7. Complexity
+For sequence length L, dense self-attention computes an L×L score matrix per head. Doubling L roughly quadruples the pairwise score count. This matters for high-resolution images because patch count can become large.
 
-**Q9. What if mask is wrong?**
-Invalid tokens may be attended or valid context blocked.
+## 8. Debugging failures
+- Matrix multiplication shape error: inspect inner dimensions.
+- Softmax on wrong dimension: weights may sum to one across features instead of keys.
+- NaNs: inspect inputs, dtype, masking values and numerical stability.
+- Incorrect causal mask: print the matrix for a tiny sequence and verify future positions are blocked.
 
-**Q10. What is numerical stability?**
-Avoiding overflow and underflow.
+## 9. Interview questions
+1. Why is attention scaled? To control score variance as key dimension grows.
+2. Along which axis is softmax applied? Over keys for each query.
+3. What does each row represent? One query's distribution over key positions.
+4. What does causal masking enforce? No access to future positions.
+5. What is the score shape? (B,Lq,Lk) per head.
+6. Why is attention quadratic in sequence length? It forms pairwise query-key scores.
 
-## 7. Self-check
-- [ ] I can explain the topic without reading.
-- [ ] I can derive or interpret the equation and shapes.
-- [ ] I ran or adapted the code.
-- [ ] I completed the exercises.
-- [ ] I can connect the topic to a segmentation pipeline.
+## Practice
+Change Lk from 4 to 8. Which dimensions change?
+**Answer:** Scores/weights change from (2,3,4) to (2,3,8); output remains (2,3,6) if V has 8 positions and value width 6.
 
-**Completion target:** 8/10 confidence. Repeat the lesson if needed.
+## Next lesson
+Day 31 explains self-attention, multiple heads, head splitting/merging and the full multi-head projection path.
