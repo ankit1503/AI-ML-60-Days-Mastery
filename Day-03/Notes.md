@@ -58,3 +58,54 @@ Compute dot([2,-1],[3,4]) = 6-4 = 2. Normalize [3,4]: norm 5, result [0.6,0.8].
 
 ## Next lesson
 Day 04 develops probability and statistics used in model outputs, uncertainty, datasets and evaluation.
+
+
+## 9. Coding ladder: write linear algebra functions yourself
+
+Do not begin by memorizing a NumPy command. First understand what the operation calculates.
+
+### Step A — Dot product with ordinary Python
+
+    def dot_product(a, b):
+        if len(a) != len(b):
+            raise ValueError("vectors must have the same length")
+        total = 0
+        for i in range(len(a)):
+            total += a[i] * b[i]
+        return total
+
+    print(dot_product([1, 2], [3, 4]))  # 11
+
+Trace it by hand: 1×3=3, 2×4=8, total 3+8=11.
+
+### Step B — Use NumPy after understanding the loop
+
+    import numpy as np
+    a = np.array([1., 2.])
+    b = np.array([3., 4.])
+    print(a @ b)  # 11.0
+
+The @ operator means matrix multiplication; for two vectors it calculates their dot product.
+
+### Step C — Matrix times vector
+
+    matrix = np.array([[1., 2.], [3., 4.]])
+    vector = np.array([10., 20.])
+    print(matrix @ vector)  # [50., 110.]
+
+The first result is 1×10 + 2×20 = 50. The second is 3×10 + 4×20 = 110.
+
+### Step D — Create a reusable shape check
+
+    def matrix_vector_multiply(matrix, vector):
+        if matrix.shape[1] != vector.shape[0]:
+            raise ValueError("matrix columns must match vector length")
+        return matrix @ vector
+
+### Your practice
+1. Change the vectors and calculate the answer on paper first.
+2. Pass vectors of different lengths to dot_product; observe the error.
+3. Multiply a (2,3) matrix by a (3,) vector. Predict the output shape.
+4. Try multiplying a (2,3) matrix by a (4,) vector. Explain why it fails.
+
+**Bridge to attention:** Attention repeatedly compares query vectors with key vectors. Once you can write and debug dot products and matrix multiplication, the core attention calculation becomes much easier to understand.
