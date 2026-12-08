@@ -1,69 +1,74 @@
-# Day 32 — Positional Encoding
+# Day 32 — Positional Information and ViT Patch Embeddings
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** Your earlier study included ViT foundations, patch embedding and the need for positional information. This chapter connects sequence modeling to a 2D image grid.
 
-## Learning outcomes
-Explain the core concepts, work through the equation, run the example, and connect the topic to image segmentation.
+## 1. Why position is needed
+Self-attention compares content vectors. If input tokens are permuted and the same permutation is applied to Q/K/V, standard self-attention follows that permutation. It does not inherently know that one token was first or that an image patch was top-left.
 
-## 1. Core concepts
-Self-attention alone does not encode token order. Positional information can be added to embeddings or represented through relative-position mechanisms. Absolute encodings identify positions; relative encodings represent offsets. ViT uses positional information for spatial patch locations.
+For language, order changes meaning. For images, location matters. Positional information supplies this missing structure.
 
-## 2. Equation / worked example
-Sinusoidal PE(pos,2i)=sin(pos/10000^(2i/d)); PE(pos,2i+1)=cos(pos/10000^(2i/d)). Learned embeddings are also common.
+## 2. Absolute and relative position
+- Absolute position represents a token's location/index directly, using fixed sinusoidal values or learned embeddings.
+- Relative position represents the offset or relationship between two positions.
+- 2D position encodes row and column or uses a spatial scheme for image patches.
 
-## 3. Hands-on implementation
-```python
-import numpy as np
-pos=np.arange(4)[:,None]; dim=np.arange(8)[None,:]
-a=pos/(10000**(2*(dim//2)/8))
-pe=np.where(dim%2==0,np.sin(a),np.cos(a))
-print(pe.shape)
-```
+A ViT commonly adds positional embeddings to patch embeddings before Transformer blocks.
 
-## 4. Practical exercises
-1. Compute a tiny positional matrix
-2. explain what is lost if patch positions are discarded
-3. compare absolute and relative encodings.
+## 3. Sinusoidal encoding
+PE(pos,2i) = sin(pos / 10000^(2i/d))
+PE(pos,2i+1) = cos(pos / 10000^(2i/d))
 
-## 5. SAM / mobile engineering connection
-Keep image preprocessing, coordinate transforms, tensor layout, dtype, and output postprocessing explicit. Validate against a trusted reference implementation. For mobile, measure encoder/decoder latency, memory, and end-to-end response on the actual device.
+Different dimensions use sine/cosine waves at different frequencies. Nearby positions have related encodings; multiple frequencies help distinguish positions over a range. Learned positional embeddings instead store trainable vectors for positions.
 
-## 6. Interview questions and answers
-**Q1. Why positional information?**
-Attention does not inherently encode sequence order.
+## 4. From image to patch tokens
+For an RGB image of 224×224 and patch size 16×16:
+- Patches per side: 224/16 = 14.
+- Number of patches: 14×14 = 196.
+- Flattened RGB patch length: 16×16×3 = 768.
+- A learned projection maps each patch vector to d_model.
+- Token sequence shape is (B,196,d_model), before any optional class token.
 
-**Q2. What is absolute encoding?**
-Representation tied to a position index.
+    Image (224×224 RGB)
+          |
+    split into 16×16 patches
+          |
+    14×14 = 196 patches
+          |
+    flatten each patch (768 values)
+          |
+    learned linear projection
+          |
+    196 token embeddings
+          |
+    add position information
+          |
+    Transformer encoder
 
-**Q3. What is relative encoding?**
-Representation of offsets between positions.
+## 5. Shape and compute calculation
+For image H×W and square patch size P (assuming divisibility), token count is (H/P)×(W/P). If image dimensions double while patch size stays fixed, token count becomes four times larger. Dense attention's pairwise matrix then becomes roughly sixteen times larger.
 
-**Q4. What are sinusoidal encodings?**
-Fixed sine/cosine functions at different frequencies.
+## 6. Minimal patchification example
+    import torch
 
-**Q5. Can embeddings be learned?**
-Yes, positional vectors may be parameters.
+    B, C, H, W, P = 2, 3, 224, 224, 16
+    image = torch.randn(B, C, H, W)
+    patches = image.unfold(2, P, P).unfold(3, P, P)
+    patches = patches.permute(0, 2, 3, 1, 4, 5).contiguous()
+    patches = patches.view(B, 14 * 14, C * P * P)
+    print(patches.shape)  # (2,196,768)
 
-**Q6. How used in ViT?**
-Associate patch tokens with image locations.
+This extracts patches; it does not include the learned patch projection or positional embedding layer.
 
-**Q7. What is permutation equivariance?**
-Permuting inputs permutes outputs correspondingly.
+## 7. Connection to attention maps
+With 196 patch tokens, one head's attention matrix can be (196,196). To visualize one query patch's attention over the image, select its row and reshape the 196 weights to 14×14. This is a patch-grid visualization, not a pixel-accurate segmentation mask.
 
-**Q8. Why 2-D positions?**
-Images have row and column coordinates.
+## 8. Interview questions
+1. Why positional information? Standard self-attention alone does not encode sequence order/spatial location.
+2. How many 16×16 patches in 224×224? 196.
+3. Flattened RGB patch length? 768.
+4. Why is higher resolution expensive? More patches cause quadratic attention-score growth.
+5. Absolute vs relative position? Absolute encodes a position; relative encodes relationships/offsets.
+6. Is an attention map a segmentation mask? No, it visualizes attention weights.
 
-**Q9. What if resolution changes?**
-Position embeddings may need interpolation or adaptation.
-
-**Q10. Do positions describe image appearance?**
-No, they describe location/order.
-
-## 7. Self-check
-- [ ] I can explain the topic without reading.
-- [ ] I can derive or interpret the equation and shapes.
-- [ ] I ran or adapted the code.
-- [ ] I completed the exercises.
-- [ ] I can connect the topic to a segmentation pipeline.
-
-**Completion target:** 8/10 confidence. Repeat the lesson if needed.
+## Next lesson
+Day 33 moves from patch tokens into the full Transformer encoder block: attention, residual connections, normalization and MLP.
