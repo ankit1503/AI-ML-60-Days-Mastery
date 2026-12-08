@@ -132,3 +132,348 @@ Before learning ML, understand what ordinary code does. Imagine a tiny input des
         return "bright"
 
 This example shows the difference between a manually written rule and a learned model. In later lessons, you will write code that learns useful numbers (weights) from examples rather than choosing every threshold yourself.
+
+
+
+---
+
+# Day 1 — Classroom lesson: AI, ML, Deep Learning and your first Python program
+
+## Learning outcomes
+
+By the end of this lesson, you should be able to:
+- explain AI, ML and Deep Learning in simple language;
+- distinguish ordinary rule-based programming from learning from examples;
+- explain dataset, feature and label;
+- identify Python integers, floats, strings and booleans;
+- write variables, conditions, loops and functions;
+- build and test a tiny rule-based image-brightness classifier;
+- explain why that classifier is not yet machine learning.
+
+## 1. What is Artificial Intelligence?
+
+Imagine you have 10,000 photographs in your phone and search for “dog”. The Gallery app returns photographs that contain dogs. It does not have a person checking every photograph. Software analyzes the images and predicts which ones contain a dog.
+
+Artificial Intelligence (AI) is the broad field of making computers perform tasks that normally require human-like abilities, such as recognizing images, understanding speech, planning or making decisions.
+
+Examples include face recognition, speech recognition, driver-assistance systems, image segmentation and chatbots.
+
+## 2. Traditional programming versus Machine Learning
+
+Suppose you want to decide whether a pixel is bright or dark.
+
+In traditional programming, you write the rule yourself:
+
+    if pixel_value >= 128:
+        label = "bright"
+    else:
+        label = "dark"
+
+The computer follows your rule. It has not learned the threshold; you selected 128.
+
+In Machine Learning, you provide examples and their correct answers. The learning algorithm finds patterns or parameters that help it predict answers for new examples.
+
+For a house-price model, inputs might be house size and bedroom count. The label is the actual sale price. In image classification, the input is an image and the label might be “cat”. In segmentation, the target label is a pixel mask.
+
+## 3. AI, ML and Deep Learning
+
+- AI is the broad field.
+- ML is a part of AI where systems learn patterns from data.
+- Deep Learning is a part of ML that uses neural networks with multiple layers.
+
+Computer Vision is the field concerned with understanding images and videos. Deep Learning is one of the major techniques used in modern computer vision.
+
+## 4. Three words you must know
+
+**Dataset:** a collection of examples used to train, validate or test a model.
+
+**Feature:** information supplied to a model as input. For house prices, size and bedroom count are features.
+
+**Label:** the correct answer associated with an example. For house prices, it is the actual price. For a segmentation image, it is the ground-truth mask.
+
+A model learns from training examples. Validation data helps us make development decisions. Test data is held back for a final, less biased evaluation. We will study data splits properly on Day 7.
+
+## 5. Python: your first programming language for this course
+
+Python is widely used in AI/ML because its ecosystem includes NumPy, pandas, Matplotlib and PyTorch.
+
+Run this:
+
+    print(10 + 20)
+
+Expected output:
+
+    30
+
+print displays a value. The expression 10 + 20 is calculated before it is printed.
+
+### 5.1 Variables
+
+    age = 31
+    name = "Ankit"
+    height = 5.9
+    is_learning_ai = True
+
+A variable is a name that refers to a stored value. The equals sign assigns a value to the variable.
+
+### 5.2 Data types
+
+| Type | Meaning | Example |
+|---|---|---|
+| int | Whole number | 31 |
+| float | Decimal number | 5.9 |
+| str | Text | "Ankit" |
+| bool | True or False | True |
+
+Inspect types:
+
+    age = 31
+    name = "Ankit"
+    height = 5.9
+
+    print(type(age))
+    print(type(name))
+    print(type(height))
+
+Expected types are int, str and float.
+
+Why types matter in ML: image pixels may initially be uint8 values from 0 to 255. Neural-network inputs are commonly converted to float32. A tensor with the wrong dtype can cause errors or unintended calculations.
+
+### 5.3 Arithmetic operators
+
+    a = 10
+    b = 3
+
+    print(a + b)   # 13
+    print(a - b)   # 7
+    print(a * b)   # 30
+    print(a / b)   # 3.333...
+    print(a ** b)  # 1000
+    print(a % b)   # 1
+
+** means power. % means remainder.
+
+### 5.4 Conditions
+
+    pixel_value = 200
+
+    if pixel_value >= 128:
+        print("Bright pixel")
+    else:
+        print("Dark pixel")
+
+The if statement checks a condition. If it is true, the indented block runs. Otherwise the else block runs.
+
+Try changing pixel_value to 50. Predict the output before running the program.
+
+### 5.5 Loops
+
+    pixels = [10, 50, 100, 180, 240]
+
+    for pixel in pixels:
+        if pixel >= 128:
+            print("Bright")
+        else:
+            print("Dark")
+
+A for loop takes each item from the list, one by one. The variable pixel refers to the current item.
+
+### 5.6 Functions
+
+    def classify_pixel(pixel_value):
+        if pixel_value >= 128:
+            return "Bright"
+        return "Dark"
+
+    result = classify_pixel(200)
+    print(result)
+
+- def starts a function definition.
+- classify_pixel is the function name.
+- pixel_value is an input parameter.
+- return sends the answer back to the caller.
+- result stores the returned answer.
+
+A function is a reusable piece of code. Later, you will write functions for image preprocessing, model inference, loss calculation and post-processing.
+
+## 6. Mini-project: simple image-brightness classifier
+
+We will represent a tiny grayscale image as a list of nine pixel values. This is a simplified representation to learn Python; it is not yet a real image-processing model.
+
+    image_pixels = [
+        20, 40, 60,
+        180, 200, 220,
+        100, 120, 140
+    ]
+
+Calculate the average:
+
+    total = sum(image_pixels)
+    count = len(image_pixels)
+    average = total / count
+    print(average)
+
+Expected average:
+
+    120.0
+
+Classify it:
+
+    if average >= 128:
+        print("Bright Image")
+    else:
+        print("Dark Image")
+
+Expected output:
+
+    Dark Image
+
+Now make it reusable:
+
+    def classify_image(image_pixels):
+        if len(image_pixels) == 0:
+            raise ValueError("image_pixels cannot be empty")
+
+        average = sum(image_pixels) / len(image_pixels)
+
+        if average >= 128:
+            return "Bright Image"
+
+        return "Dark Image"
+
+
+    image1 = [20, 40, 60]
+    image2 = [180, 200, 220]
+
+    print(classify_image(image1))
+    print(classify_image(image2))
+
+Expected output:
+
+    Dark Image
+    Bright Image
+
+This is rule-based programming, not ML. We chose the threshold ourselves. In a later lesson, you will learn how a model can learn parameters from labelled examples.
+
+## 7. Make the code safer
+
+A good programmer considers invalid input. What if the list is empty? Without checking, division by zero occurs.
+
+The function above raises a ValueError for an empty list. This is called input validation: checking that a function has received acceptable input before doing its work.
+
+Try these inputs:
+- [0, 0, 0]
+- [255, 255, 255]
+- [127, 128]
+- []
+
+Predict each output before running it.
+
+## 8. Your coding practice — do not just copy
+
+Complete these in order:
+
+1. Write a program that stores two numbers and prints their sum.
+2. Store a pixel value and print whether it is bright or dark.
+3. Create a list of ten pixel values and use a loop to classify each one.
+4. Write calculate_average(values) as a function.
+5. Write classify_image(values, threshold) so the threshold is passed as an argument rather than hardcoded.
+6. Add an empty-list check.
+7. Add a third label: “medium” for average values from 80 through 150. Define the boundary behavior carefully.
+8. Rebuild the final program without looking at the notes.
+
+### Worked challenge solution
+
+    def classify_image(values, threshold=128):
+        if len(values) == 0:
+            raise ValueError("values cannot be empty")
+
+        average = sum(values) / len(values)
+
+        if average < 80:
+            return "Dark"
+        elif average <= 150:
+            return "Medium"
+        else:
+            return "Bright"
+
+
+    print(classify_image([10, 20, 30]))
+    print(classify_image([100, 120, 140]))
+    print(classify_image([180, 200, 220]))
+
+Expected output:
+
+    Dark
+    Medium
+    Bright
+
+## 9. Common beginner mistakes
+
+- Using = when you meant ==. One assigns a value; the other compares values.
+- Forgetting indentation after if, else, for or def.
+- Forgetting that Python lists start at index 0.
+- Printing a function's result instead of returning it, then wondering why another function cannot use it.
+- Dividing by the length of an empty list.
+- Copying code without predicting what it does.
+
+When an error occurs, read the final line of the traceback first. It usually gives the error type and message. Then inspect the line in your own code that caused it.
+
+## 10. Day 1 interview questions
+
+**Q1. What is Artificial Intelligence?**  
+AI is the broad field of building systems that perform tasks associated with human-like intelligence, such as perception, language understanding or decision-making.
+
+**Q2. What is Machine Learning?**  
+ML is a part of AI in which algorithms learn patterns from examples/data to make predictions or decisions.
+
+**Q3. What is Deep Learning?**  
+Deep Learning is a part of ML that uses neural networks with multiple layers to learn representations from data.
+
+**Q4. What is the difference between AI and ML?**  
+AI is the broader goal/field. ML is one approach used to build AI systems.
+
+**Q5. What is a dataset?**  
+A collection of examples used for training, validation or testing.
+
+**Q6. What is a feature?**  
+An input property used by a model to make a prediction.
+
+**Q7. What is a label?**  
+The correct target associated with an example.
+
+**Q8. Is the brightness program Machine Learning?**  
+No. It uses a manually selected threshold. It is traditional rule-based programming.
+
+**Q9. Why do we use functions?**  
+Functions package logic into reusable units with inputs and outputs.
+
+**Q10. Why are data types important in AI?**  
+Numerical libraries and model operations expect particular types. For example, image data is often converted to float32 before neural-network inference.
+
+## 11. Day 1 self-test
+
+Try answering without scrolling up:
+
+1. Explain AI, ML and Deep Learning in your own words.
+2. Give one example of traditional programming and one of ML.
+3. In an image segmentation dataset, what is the input and what is the label?
+4. What does return do?
+5. What is the difference between = and ==?
+6. Why does an empty list break the average calculation?
+7. Why is our brightness classifier not an ML model?
+
+**Completion criterion:** You can explain the concepts simply and write the final classify_image function from memory, including empty-input handling and your own test cases.
+
+## 12. How Day 1 connects to Day 2
+
+Today, you represented image pixels using a normal Python list. Real images contain thousands or millions of pixel values. Python lists are not the most efficient way to perform large mathematical operations on these values.
+
+Tomorrow we will learn:
+- how an image is represented as a grid of numbers;
+- rows, columns, channels, height and width;
+- Python lists versus NumPy arrays;
+- how to inspect an image's shape and data type;
+- how to create a small image-like array and manipulate its pixels.
+
+This leads directly to tensors, which are the data structures used throughout PyTorch, CNNs, Transformers and SAM.
