@@ -96,3 +96,39 @@ Explain a learned parameter in plain language; draw the training loop; explain w
 
 ## Next lesson
 Day 02 introduces scalars, vectors, matrices and tensors—the language used to describe images, embeddings and attention.
+
+
+## 10. Coding from zero: write a tiny rule-based image classifier
+
+Before learning ML, understand what ordinary code does. Imagine a tiny input describing an image's brightness. We will write a rule that labels it bright or dark. This is not a real image model; it is a small example of hand-written logic.
+
+    def classify_brightness(brightness):
+        if brightness >= 128:
+            return "bright"
+        return "dark"
+
+    examples = [20, 90, 128, 200]
+    for value in examples:
+        result = classify_brightness(value)
+        print(value, "->", result)
+
+**Understand every line:** def creates a reusable function. The function receives one input called brightness. if checks a condition. return sends the answer back. The for loop runs the same function for each value.
+
+### Now change it yourself
+1. Change the threshold from 128 to 100. Predict which answers change before running it.
+2. Add a third output called medium for values from 80 through 150.
+3. Test values 0, 80, 150 and 255. What happens at the boundaries?
+4. Add a check that rejects values below 0 or above 255.
+
+**Challenge solution:**
+
+    def classify_brightness(brightness):
+        if not 0 <= brightness <= 255:
+            raise ValueError("brightness must be from 0 to 255")
+        if brightness < 80:
+            return "dark"
+        if brightness <= 150:
+            return "medium"
+        return "bright"
+
+This example shows the difference between a manually written rule and a learned model. In later lessons, you will write code that learns useful numbers (weights) from examples rather than choosing every threshold yourself.
