@@ -18,6 +18,12 @@ A hands-on learning path through Machine Learning, Deep Learning, Computer Visio
 | Interview practice | 30 min |
 | Revision | 15–30 min |
 
+## Course depth and study-progress tracking
+
+The detailed chapter format is being built in-place (not just a topic outline). Each expanded chapter includes conceptual explanations, worked examples, tensor/shape reasoning where relevant, runnable code, SAM/mobile connections, exercises and interview questions. Previously studied topics are marked inside their relevant day so they can be revised and extended rather than restarted.
+
+**Expanded in the current rebuild:** Days 01–03, 13, 29–37. These include your recorded prior work on linear algebra, embeddings, Q/K/V, attention, Transformer blocks, GPT decoder/LLM training, ViT patch embeddings/attention maps and SAM architecture. Remaining day folders are still being expanded; do not treat the repository as fully detailed yet.
+
 ## Curriculum
 - Days 01–06: Mathematics and Python
 - Days 07–12: Machine Learning fundamentals
