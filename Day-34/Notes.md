@@ -1,69 +1,50 @@
-# Day 34 — Vision Transformer: Patches and Embeddings
+# Day 34 — Vision Transformer: Patches, Embeddings, and Spatial Tokens
 
-**Study time:** 2–3 hours · **Level:** Beginner to intermediate
+**Previously studied:** You have studied ViT foundations and patch embedding. This chapter expands the image-to-token path with concrete shape calculations.
 
-## Learning outcomes
-Explain the core concepts, work through the equation, run the example, and connect the topic to image segmentation.
+## 1. Why use a Transformer for images?
+A CNN builds spatial features through local convolutions. A Vision Transformer converts image regions into tokens and uses attention to exchange information across positions. The model can learn long-range relationships, while positional information supplies spatial location.
 
-## 1. Core concepts
-ViT splits an image into fixed patches, flattens/projects each patch to an embedding, adds positional information, then processes tokens with Transformer blocks. Patch size controls token count and spatial granularity. Some models add a class token; dense prediction models preserve spatial tokens.
+## 2. Patchification
+For image H×W and square patch P×P, assuming divisibility:
 
-## 2. Equation / worked example
-For image H×W and patch P×P, N=(H/P)(W/P). 224×224 with P=16 gives 196 patches.
+    N = (H/P) * (W/P)
 
-## 3. Hands-on implementation
-```python
-import torch
-import torch.nn as nn
-patch=nn.Conv2d(3,64,16,16)
-tokens=patch(torch.randn(1,3,224,224)).flatten(2).transpose(1,2)
-print(tokens.shape)
-```
+For 224×224 with patch size 16, there are 14×14=196 patches. An RGB patch contains 16×16×3=768 values before projection.
 
-## 4. Practical exercises
-1. Calculate patch counts
-2. implement patch embedding
-3. compare patch size 8 vs 16 vs 32.
+## 3. Patch embedding with Conv2d
+A convolution with kernel size P and stride P is a convenient implementation of non-overlapping patch projection.
 
-## 5. SAM / mobile engineering connection
-Keep image preprocessing, coordinate transforms, tensor layout, dtype, and output postprocessing explicit. Validate against a trusted reference implementation. For mobile, measure encoder/decoder latency, memory, and end-to-end response on the actual device.
+    import torch
+    import torch.nn as nn
 
-## 6. Interview questions and answers
-**Q1. What is a ViT patch?**
-Fixed-size image region converted to a token.
+    patch_projection = nn.Conv2d(3, 64, kernel_size=16, stride=16)
+    image = torch.randn(1, 3, 224, 224)
+    feature_map = patch_projection(image)       # (1,64,14,14)
+    tokens = feature_map.flatten(2).transpose(1, 2)
+    print(tokens.shape)                          # (1,196,64)
 
-**Q2. What is patch embedding?**
-Projection of flattened patch pixels into model dimension.
+The convolution performs a learned projection for every patch. The flatten/transpose converts the 2D feature grid into a token sequence.
 
-**Q3. How many 16×16 patches in 224×224?**
-196.
+## 4. Position and class tokens
+Positional embeddings identify spatial patch locations. Some classification ViTs add a learnable class token that aggregates information for image-level prediction. Dense prediction systems often preserve spatial patch tokens and may use specialized decoders rather than relying only on a class token.
 
-**Q4. What happens with smaller patches?**
-More tokens and finer spatial detail, higher compute.
+## 5. Patch-size trade-off
+Smaller patches create more tokens and finer spatial granularity. But attention cost grows quadratically with token count. For a fixed image, halving patch width in both dimensions creates four times as many tokens and about sixteen times as many pairwise attention scores.
 
-**Q5. Why positional embeddings?**
-Preserve patch location.
+## 6. Connection to SAM
+The original SAM image encoder is ViT-based and produces image features used by the prompt encoder/mask decoder pathway. Do not assume its internal dimensions equal a small educational ViT example. Inspect the exact checkpoint/configuration and trace actual tensor shapes in code.
 
-**Q6. What is class token?**
-Learned token used for global classification in some ViTs.
+## 7. Interview questions
+1. How many patches for 224×224 with P=16? 196.
+2. Why use Conv2d for patch embedding? Kernel and stride equal patch size perform learned non-overlapping patch projection.
+3. What does flatten(2) do? Flattens spatial dimensions while preserving batch and channel axes.
+4. Why transpose after flatten? Convert channel-first feature maps to token-major sequence layout.
+5. Smaller patch trade-off? Better spatial granularity but more tokens and much higher attention cost.
+6. What is a class token? A learned token used by some ViTs for global image representation.
 
-**Q7. Can convolution implement patch embedding?**
-Yes, using kernel=stride=patch size.
+## Practice
+For 384×384 image and patch size 16, calculate token count: 24×24=576. Attention matrix per head has 576×576=331,776 scores.
 
-**Q8. What is sequence length?**
-Number of patch and special tokens.
-
-**Q9. Why full attention expensive?**
-Pairwise interactions scale quadratically.
-
-**Q10. Why preserve spatial tokens for segmentation?**
-The output needs spatial correspondence.
-
-## 7. Self-check
-- [ ] I can explain the topic without reading.
-- [ ] I can derive or interpret the equation and shapes.
-- [ ] I ran or adapted the code.
-- [ ] I completed the exercises.
-- [ ] I can connect the topic to a segmentation pipeline.
-
-**Completion target:** 8/10 confidence. Repeat the lesson if needed.
+## Next lesson
+Day 35 studies attention maps and how to inspect token-to-token information routing.
