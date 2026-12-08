@@ -72,3 +72,60 @@ To improve experiment reproducibility.
 **Completion rule:** Aim for at least 8/10 confidence. If not, repeat the lesson and write down the confusing point before moving on.
 
 **Next lesson:** Continue to Day 07 in the roadmap.
+
+
+## Coding ladder: build a tiny dataset-inspection program
+
+This is your first small data-engineering task. The goal is to load a table, inspect it, find missing information and summarize labels.
+
+### Step A — Make a tiny table
+
+    import pandas as pd
+
+    records = [
+        {"image": "a.jpg", "label": "cat", "width": 640},
+        {"image": "b.jpg", "label": "dog", "width": 1280},
+        {"image": "c.jpg", "label": "cat", "width": 800},
+    ]
+    df = pd.DataFrame(records)
+    print(df.head())
+
+### Step B — Ask useful questions
+
+    print(df.shape)                 # rows and columns
+    print(df.columns.tolist())      # column names
+    print(df["label"].value_counts())
+    print(df.isna().sum())
+
+### Step C — Add a missing value and find it
+
+    df.loc[1, "width"] = None
+    print(df.isna().sum())
+
+Do not immediately replace missing values with zero. First understand why they are missing and what zero would mean.
+
+### Step D — Turn it into a reusable function
+
+    def inspect_dataset(frame):
+        required = {"image", "label"}
+        missing_columns = required - set(frame.columns)
+        if missing_columns:
+            raise ValueError(f"Missing columns: {sorted(missing_columns)}")
+        print("Rows and columns:", frame.shape)
+        print("Label counts:\n", frame["label"].value_counts(dropna=False))
+        print("Missing values:\n", frame.isna().sum())
+
+    inspect_dataset(df)
+
+### Step E — Add a chart
+
+    import matplotlib.pyplot as plt
+    counts = df["label"].value_counts()
+    counts.plot(kind="bar")
+    plt.xlabel("Label")
+    plt.ylabel("Image count")
+    plt.title("Dataset balance")
+    plt.tight_layout()
+    plt.show()
+
+**Mini-project:** Make the program read a CSV path from the user, check that image and label columns exist, print label counts and report missing values. Then add a chart. This is the same basic workflow used to audit a real training dataset.
