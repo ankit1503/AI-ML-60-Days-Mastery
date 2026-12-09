@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380">
+<rect width="900" height="380" rx="18" fill="#f8fafc"/>
+<text x="450" y="42" font-family="Arial" font-size="25" font-weight="bold" text-anchor="middle" fill="#172554">Matrix multiplication shape rule</text>
+<g font-family="Arial" text-anchor="middle">
+<rect x="95" y="100" width="210" height="130" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="200" y="145" font-size="23" fill="#1e3a8a">A</text><text x="200" y="183" font-size="26" fill="#1e3a8a">(m × n)</text>
+<text x="335" y="175" font-size="30" fill="#334155">×</text>
+<rect x="370" y="100" width="210" height="130" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="475" y="145" font-size="23" fill="#14532d">B</text><text x="475" y="183" font-size="26" fill="#14532d">(n × p)</text>
+<text x="610" y="175" font-size="30" fill="#334155">=</text>
+<rect x="650" y="100" width="170" height="130" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="735" y="145" font-size="23" fill="#78350f">Result</text><text x="735" y="183" font-size="26" fill="#78350f">(m × p)</text>
+<text x="450" y="285" font-size="22" fill="#334155">The inner dimensions n must match.</text>
+<text x="450" y="325" font-size="19" fill="#475569">The output keeps the outer dimensions: m and p.</text>
+</g>
+</svg>
