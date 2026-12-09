@@ -1254,3 +1254,293 @@ For an image segmentation model, the input pipeline may need to convert an image
 The actual image size, normalisation, dtype and output shape must be read from the model's preprocessing and inference interface. Do not assume every SAM implementation uses identical shapes.
 
 **Day 2 rule:** Before passing a tensor into a model, always be able to explain its shape, the meaning of every axis, its dtype and its value range.
+
+
+---
+
+# 25. More useful functions for image and tensor work
+
+The earlier function guide covers the core Day 2 operations. This section adds other functions you will regularly encounter while preparing images, inspecting model outputs, training models and debugging inference. This is a practical selection, not an exhaustive list of every NumPy or PyTorch API.
+
+## 25.1 More NumPy functions
+
+Start with `import numpy as np`.
+
+### `np.reshape()` — change shape without changing the number of values
+
+    values = np.arange(6)
+    matrix = np.reshape(values, (2, 3))
+    print(matrix)
+
+Output:
+
+    [[0 1 2]
+     [3 4 5]]
+
+Six elements can become (2,3), but not (2,4), because the element count must stay equal.
+
+### `np.expand_dims()` and `np.squeeze()` — add and remove size-one axes
+
+    image = np.zeros((2, 3))
+    batch = np.expand_dims(image, axis=0)
+    print(batch.shape)                 # (1,2,3)
+
+    restored = np.squeeze(batch, axis=0)
+    print(restored.shape)              # (2,3)
+
+These are NumPy's equivalents in purpose to PyTorch's `unsqueeze(0)` and `squeeze(0)`. If the axis specified to NumPy squeeze does not have size one, it raises an error.
+
+### `np.concatenate()` — join along an existing axis
+
+    a = np.zeros((2, 3))
+    b = np.ones((2, 3))
+    joined = np.concatenate([a, b], axis=0)
+    print(joined.shape)
+
+Output: `(4, 3)`.
+
+Compare `np.stack([a, b], axis=0)`, which produces `(2, 2, 3)`. Concatenate joins an existing axis; stack creates a new axis.
+
+### `np.copy()` — make an independent copy
+
+    original = np.array([10, 20, 30])
+    copied = original.copy()
+    copied[0] = 999
+    print(original)  # [10 20 30]
+    print(copied)    # [999  20  30]
+
+Use this when you need to modify an array without modifying the original.
+
+### `np.clip()` — limit values to a range
+
+    values = np.array([-10, 50, 300])
+    print(np.clip(values, 0, 255))
+
+Output: `[  0  50 255]`.
+
+This can be useful for display pixel values. Do not apply it blindly to model outputs; first understand what those values represent.
+
+### `np.where()` — choose values based on a condition
+
+    values = np.array([10, 80, 150, 240])
+    binary = np.where(values >= 128, 1, 0)
+    print(binary)
+
+Output: `[0 0 1 1]`.
+
+This creates a simple threshold mask.
+
+### `np.sum()` and the `axis` argument
+
+    image = np.array([[1, 2, 3],
+                      [4, 5, 6]])
+    print(np.sum(image))           # 21
+    print(np.sum(image, axis=0))   # [5 7 9]
+    print(np.sum(image, axis=1))   # [6 15]
+
+No axis means reduce all values. axis=0 adds down rows, giving one result per column. axis=1 adds across columns, giving one result per row. The axis argument tells NumPy which dimension to reduce.
+
+### `np.random.seed()` and `np.random.rand()`
+
+    np.random.seed(7)
+    sample = np.random.rand(2, 3)
+    print(sample.shape)  # (2,3)
+
+The values are random decimals in [0,1). Setting a seed makes a sequence repeatable in the same setup, which helps with reproducible experiments.
+
+## 25.2 More PyTorch functions
+
+Start with `import torch`.
+
+### `torch.arange()` — create a sequence tensor
+
+    print(torch.arange(2, 10, 2))
+
+Output: `tensor([2, 4, 6, 8])`.
+
+The stop value is excluded, like Python range and NumPy arange.
+
+### `torch.rand()` and `torch.manual_seed()`
+
+    torch.manual_seed(42)
+    a = torch.rand(2, 3)
+    torch.manual_seed(42)
+    b = torch.rand(2, 3)
+    print(torch.equal(a, b))  # True
+
+rand creates random floating-point values in [0,1). Resetting the seed makes this example repeatable. Exact reproducibility across hardware and library versions is not guaranteed for every operation.
+
+### `torch.zeros_like()`, `torch.ones_like()` and `torch.rand_like()`
+
+    x = torch.zeros((2, 3))
+    print(torch.ones_like(x).shape)  # torch.Size([2,3])
+    print(torch.rand_like(x).shape)  # torch.Size([2,3])
+
+These create tensors using an existing tensor's shape and, by default, compatible dtype and device. They are handy when constructing matching test data.
+
+### `.numel()` — count all elements
+
+    x = torch.zeros((2, 3, 4))
+    print(x.numel())  # 24
+
+This is PyTorch's equivalent in purpose to NumPy's `.size`.
+
+### `.flatten()` — combine dimensions into one
+
+    image = torch.arange(6).reshape(2, 3)
+    print(image.flatten())
+    print(image.flatten().shape)
+
+Output:
+
+    tensor([0, 1, 2, 3, 4, 5])
+    torch.Size([6])
+
+You can keep the first axis and flatten the rest:
+
+    x = torch.zeros((2, 3, 4))
+    print(x.flatten(start_dim=1).shape)  # torch.Size([2,12])
+
+### `.transpose()` — swap two axes
+
+    x = torch.zeros((2, 3, 4))
+    print(x.transpose(0, 1).shape)  # torch.Size([3,2,4])
+
+It swaps exactly two axes. Use `permute()` when you need to specify a complete axis order.
+
+### `.contiguous()` and `.is_contiguous()` — understand memory layout
+
+    x = torch.zeros((2, 3, 4))
+    y = x.permute(0, 2, 1)
+    print(y.shape)              # torch.Size([2,4,3])
+    print(y.is_contiguous())    # commonly False
+
+    z = y.contiguous()
+    print(z.is_contiguous())    # True
+
+permute can change the logical axis order without rearranging the underlying storage into a contiguous layout. contiguous creates a contiguous copy when needed. Use it when an operation or native interface requires contiguous storage, not automatically after every operation.
+
+### `.clone()` — copy tensor data
+
+    original = torch.tensor([1, 2, 3])
+    copied = original.clone()
+    copied[0] = 99
+    print(original)  # tensor([1, 2, 3])
+    print(copied)    # tensor([99, 2, 3])
+
+A simple assignment such as `copied = original` does not create a new data copy. clone does. A clone can still remain connected to PyTorch's gradient graph.
+
+### `.detach()` — disconnect from gradient tracking
+
+    x = torch.tensor([2.0], requires_grad=True)
+    y = x * 3
+    z = y.detach()
+    print(y.requires_grad)  # True
+    print(z.requires_grad)  # False
+
+PyTorch tracks operations on tensors that require gradients. detach returns a tensor disconnected from that gradient history. It is useful when inspecting values without carrying their training graph forward.
+
+### `torch.no_grad()` — turn off gradient recording in a block
+
+    x = torch.tensor([2.0], requires_grad=True)
+    with torch.no_grad():
+        y = x * 3
+    print(y.requires_grad)  # False
+
+This is commonly used during inference when gradients are not needed, reducing memory and computation for gradient tracking. You may also see `torch.inference_mode()`, a stronger inference-oriented context manager.
+
+### `.sum()`, `.mean()` and `.std()`
+
+    x = torch.tensor([[1.0, 2.0],
+                      [3.0, 4.0]])
+    print(x.sum())          # tensor(10.)
+    print(x.mean())         # tensor(2.5000)
+    print(x.sum(dim=0))     # tensor([4., 6.])
+    print(x.mean(dim=1))    # tensor([1.5000, 3.5000])
+
+These reduce values. With dim=0, the rows are reduced; with dim=1, the columns are reduced. std calculates standard deviation, a measure of spread; its correction setting matters for small samples.
+
+### `.argmax()` — get the index of the largest value
+
+    scores = torch.tensor([0.1, 0.7, 0.2])
+    print(scores.argmax().item())  # 1
+
+The largest score is 0.7 at index 1. A classifier can use this to select the highest-scoring class, then map that index to a class name.
+
+### `.clamp()` — limit values to a range
+
+    x = torch.tensor([-2.0, 0.5, 4.0])
+    print(x.clamp(0.0, 1.0))
+
+Output: `tensor([0.0000, 0.5000, 1.0000])`.
+
+Use this only when limiting the range is part of the intended processing. Do not clamp raw model outputs without understanding their meaning.
+
+### `.device`, `.cpu()` and `.to()` — inspect and move tensors
+
+    x = torch.tensor([1.0, 2.0])
+    print(x.device)       # cpu on a normal CPU setup
+    cpu_copy = x.cpu()
+    print(cpu_copy.device)
+
+device tells you where the tensor lives. to(device) moves it to a supported device; cpu() moves it to CPU. A GPU tensor generally needs to be moved to CPU before conversion to NumPy.
+
+### `torch.from_numpy()` and `.numpy()` — convert between libraries
+
+    array = np.array([1, 2, 3], dtype=np.float32)
+    tensor = torch.from_numpy(array)
+    print(tensor)  # tensor([1., 2., 3.])
+
+from_numpy shares memory with the NumPy array: changing one may change the other. torch.tensor(array), in contrast, normally creates a copy.
+
+For the reverse conversion, a CPU tensor that does not require gradients can use `tensor.numpy()`. A robust general pattern for a tensor that may be on an accelerator or tracked by autograd is:
+
+    array_again = tensor.detach().cpu().numpy()
+
+### `torch.where()` — select values using a condition
+
+    x = torch.tensor([10, 80, 150, 240])
+    binary = torch.where(x >= 128, 1, 0)
+    print(binary)  # tensor([0, 0, 1, 1])
+
+This creates a threshold-based binary mask. Real segmentation postprocessing depends on the model's output and threshold definition.
+
+## 25.3 NumPy and PyTorch equivalents
+
+| Goal | NumPy | PyTorch |
+|---|---|---|
+| Insert axis | `np.expand_dims(x, axis=0)` | `x.unsqueeze(0)` |
+| Remove size-1 axis | `np.squeeze(x, axis=0)` | `x.squeeze(0)` |
+| Reorder axes | `np.transpose(x, (2,0,1))` | `x.permute(2,0,1)` |
+| Change shape | `np.reshape(x, shape)` | `x.reshape(shape)` |
+| Create new axis while combining | `np.stack(items, axis=0)` | `torch.stack(items, dim=0)` |
+| Join existing axis | `np.concatenate(items, axis=0)` | `torch.cat(items, dim=0)` |
+| Count elements | `x.size` | `x.numel()` |
+| Convert dtype | `x.astype(np.float32)` | `x.float()` / `x.to(torch.float32)` |
+| Average | `np.mean(x)` | `x.mean()` |
+| Limit range | `np.clip(x, 0, 1)` | `x.clamp(0, 1)` |
+
+## 25.4 A reusable tensor inspection function
+
+    def inspect_tensor(name, x):
+        print("\\nName:", name)
+        print("Shape:", tuple(x.shape))
+        print("Dimensions:", x.ndim)
+        print("Elements:", x.numel())
+        print("Dtype:", x.dtype)
+        print("Device:", x.device)
+        print("Contiguous:", x.is_contiguous())
+        print("Requires gradients:", x.requires_grad)
+
+    sample = torch.randn(1, 3, 224, 224)
+    inspect_tensor("model input", sample)
+
+This prints structural information that is useful when debugging a model input. For a non-empty tensor, also inspect `x.min().item()` and `x.max().item()` to understand the value range.
+
+## 25.5 What to master now and what to revisit later
+
+**Master during Day 2:** shape, ndim, numel/size, dtype, indexing, zeros, ones, arange, reshape, unsqueeze, squeeze, transpose, permute, stack, cat, float/to, mean, min, max and item.
+
+**Become familiar now; practise more in later lessons:** detach, no_grad, clone, contiguous, argmax, clamp, where, std, device movement and NumPy/PyTorch memory sharing. These become especially useful during training, evaluation and deployment.
+
+**Day 2 learning rule:** Do not memorise a function name alone. For every function, know its input, what it changes, what it returns, and whether it changes shape, values, dtype, device or gradient tracking.
