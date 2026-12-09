@@ -119,3 +119,12 @@ Each daily lesson will include beginner-friendly explanations, worked examples, 
 - [Day 58](Day-58/Notes.md)
 - [Day 59](Day-59/Notes.md)
 - [Day 60](Day-60/Notes.md)
+
+
+## Additional interview track: System Design (60 days)
+
+A separate, detailed programme covering system design foundations, distributed systems, databases, reliability, low-level design, 12+ canonical design problems, ML inference and RAG architecture.
+
+**Start here:** [System Design — 60-Day Interview Mastery](SYSTEM-DESIGN-60-DAYS/README.md)
+
+Includes a detailed [Day 01 lesson](SYSTEM-DESIGN-60-DAYS/Day-01/Notes.md), [interview framework](SYSTEM-DESIGN-60-DAYS/INTERVIEW-FRAMEWORK.md), [core concepts reference](SYSTEM-DESIGN-60-DAYS/CORE-CONCEPTS.md), [case study catalogue](SYSTEM-DESIGN-60-DAYS/CASE-STUDIES.md), and [curated references](SYSTEM-DESIGN-60-DAYS/REFERENCES.md).
