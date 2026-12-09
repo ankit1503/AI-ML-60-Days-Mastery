@@ -984,3 +984,274 @@ You are ready for Day 4 when you can:
 ## Next lesson — Day 4
 
 Day 4 covers probability and statistics: mean, median, variance, standard deviation, distributions, probability, conditional probability, Bayes' theorem and softmax. These concepts help us understand model scores, uncertainty and classification.
+
+
+---
+
+# 21. Guided classroom examples — from basic vectors to ML calculations
+
+This section adds worked examples for the operations that you should be able to calculate without a library.
+
+## 21.1 Vector addition, subtraction and scaling
+
+Let:
+
+    A = [2, 3]
+    B = [4, 5]
+
+Addition combines corresponding components:
+
+    A + B = [2+4, 3+5] = [6, 8]
+
+Subtraction subtracts corresponding components:
+
+    A - B = [2-4, 3-5] = [-2, -2]
+
+Scalar multiplication multiplies every component by the same number:
+
+    3A = [3×2, 3×3] = [6, 9]
+
+NumPy:
+
+    import numpy as np
+
+    A = np.array([2, 3])
+    B = np.array([4, 5])
+
+    print(A + B)  # [6 8]
+    print(A - B)  # [-2 -2]
+    print(3 * A)  # [6 9]
+
+For these operations, corresponding vectors must have compatible shapes. These are element-wise operations, not matrix multiplication.
+
+## 21.2 Element-wise multiplication is not a dot product
+
+For A=[2,3] and B=[4,5]:
+
+    A * B = [2×4, 3×5] = [8, 15]
+
+    A · B = 2×4 + 3×5 = 23
+
+The first result is a vector. The second result is one scalar. This distinction is used constantly in NumPy, PyTorch and neural-network code.
+
+## 21.3 A complete dot-product trace
+
+    a = [2, 3, 4]
+    b = [5, 6, 7]
+
+    result = 0
+    for i in range(len(a)):
+        result += a[i] * b[i]
+
+Iteration trace:
+
+| i | a[i] | b[i] | Product | Running total |
+|---|---:|---:|---:|---:|
+| 0 | 2 | 5 | 10 | 10 |
+| 1 | 3 | 6 | 18 | 28 |
+| 2 | 4 | 7 | 28 | 56 |
+
+The final dot product is 56. The loop performs exactly the same mathematical operation as np.dot(a,b) or torch.dot(a,b) for 1D vectors.
+
+## 21.4 Worked cosine-similarity example
+
+Let:
+
+    a = [1, 0]
+    b = [0.8, 0.6]
+
+First calculate the dot product:
+
+    a · b = 1×0.8 + 0×0.6 = 0.8
+
+Calculate the lengths:
+
+    ||a|| = sqrt(1² + 0²) = 1
+    ||b|| = sqrt(0.8² + 0.6²)
+          = sqrt(0.64 + 0.36)
+          = 1
+
+Then:
+
+    cosine(a,b) = 0.8 / (1×1) = 0.8
+
+The vectors point in similar directions, but they are not identical. Cosine similarity is not a probability and does not automatically mean an 80% semantic match.
+
+## 21.5 Matrix multiplication worked from first principles
+
+Let:
+
+    A = [[1, 2],
+         [3, 4]]
+
+    B = [[5, 6],
+         [7, 8]]
+
+The output C has shape (2,2). Each output cell is one row-column dot product.
+
+    C[0,0] = [1,2] · [5,7] = 1×5 + 2×7 = 19
+    C[0,1] = [1,2] · [6,8] = 1×6 + 2×8 = 22
+    C[1,0] = [3,4] · [5,7] = 3×5 + 4×7 = 43
+    C[1,1] = [3,4] · [6,8] = 3×6 + 4×8 = 50
+
+Therefore:
+
+    A @ B = [[19, 22],
+             [43, 50]]
+
+Think of matrix multiplication as many dot products arranged into an output matrix.
+
+## 21.6 Neural-network calculation with every number shown
+
+A dense neural-network layer computes:
+
+    output = input @ weights + bias
+
+Use one input with three features and two output neurons:
+
+    input = [0.2, 0.5, 0.8]
+
+    weights = [[0.1, 0.2],
+               [0.3, 0.4],
+               [0.5, 0.6]]
+
+    bias = [0.1, 0.2]
+
+First output neuron:
+
+    0.2×0.1 + 0.5×0.3 + 0.8×0.5 + 0.1
+    = 0.02 + 0.15 + 0.40 + 0.10
+    = 0.67
+
+Second output neuron:
+
+    0.2×0.2 + 0.5×0.4 + 0.8×0.6 + 0.2
+    = 0.04 + 0.20 + 0.48 + 0.20
+    = 0.92
+
+Final output:
+
+    [0.67, 0.92]
+
+Runnable NumPy code:
+
+    import numpy as np
+
+    x = np.array([0.2, 0.5, 0.8])
+    W = np.array([[0.1, 0.2],
+                  [0.3, 0.4],
+                  [0.5, 0.6]])
+    bias = np.array([0.1, 0.2])
+
+    print(x @ W + bias)
+
+Output:
+
+    [0.67 0.92]
+
+## 21.7 Shape reasoning before running code
+
+Suppose:
+
+    X.shape = (10, 3)
+    W.shape = (3, 5)
+    bias.shape = (5,)
+
+The matrix product has shape (10,5). The bias of shape (5,) broadcasts across the 10 rows. So the final output shape is also (10,5).
+
+Read shapes before reading the numerical values. In deep learning, shape reasoning is one of the fastest ways to detect an incorrect operation.
+
+---
+
+# 22. Extra practice — complete solutions
+
+## Task 9 — Vector operations
+
+Given A=[2,3] and B=[4,5], calculate A+B, A-B, 3A and A*B.
+
+**Solution:**
+
+    A+B = [6,8]
+    A-B = [-2,-2]
+    3A  = [6,9]
+    A*B = [8,15]  # element-wise result
+
+The dot product is a separate operation: A·B=23.
+
+## Task 10 — Dot product
+
+Calculate the dot product of [2,3,4] and [5,6,7].
+
+**Solution:**
+
+    2×5 + 3×6 + 4×7
+    = 10 + 18 + 28
+    = 56
+
+## Task 11 — Matrix product
+
+Calculate:
+
+    [[1,2],
+     [3,4]]
+    @
+    [[5,6],
+     [7,8]]
+
+**Solution:**
+
+    [[19,22],
+     [43,50]]
+
+## Task 12 — Neural layer output
+
+Use input [0.2,0.5,0.8], weights [[0.1,0.2],[0.3,0.4],[0.5,0.6]] and bias [0.1,0.2].
+
+**Solution:** [0.67,0.92]. The full arithmetic is shown in Section 21.6.
+
+## Task 13 — Shape prediction
+
+A batch contains 8 examples with 4 features each. A linear layer has 6 output features. What is the output shape?
+
+**Solution:**
+
+    input shape   = (8,4)
+    weight shape  = (4,6)
+    output shape  = (8,6)
+
+There are still 8 examples; each now has 6 output features.
+
+---
+
+# 23. Day 3 function selection guide
+
+Use this short guide when deciding which operation to call:
+
+| What you want to do | Recommended operation |
+|---|---|
+| Add corresponding vector values | NumPy/PyTorch + |
+| Multiply corresponding values | NumPy/PyTorch * |
+| Dot product of two 1D vectors | np.dot / torch.dot |
+| Multiply matrices | @ / np.matmul / torch.matmul |
+| Multiply batches of 2D matrices | torch.bmm or torch.matmul |
+| Calculate Euclidean vector length | np.linalg.norm / torch.linalg.vector_norm |
+| Normalize along a tensor dimension | torch.nn.functional.normalize |
+| Compare vector directions | torch.nn.functional.cosine_similarity |
+| Swap two matrix axes | .T or transpose |
+| Reorder multiple tensor axes | permute |
+| Solve Ax=b | np.linalg.solve / torch.linalg.solve |
+
+Do not choose a function just because its name looks familiar. First identify the mathematical operation, then verify the expected input and output shapes.
+
+## Day 3 final self-test
+
+Without looking at the earlier sections, explain these in your own words:
+
+1. Why does a dot product return one number?
+2. Why does multiplying (2,3) by (3,4) produce (2,4)?
+3. Why is A*B different from A@B?
+4. Why does normalizing [3,4] produce [0.6,0.8]?
+5. Why does a linear layer with 3 input features and 2 output features produce 2 values per example?
+6. Why do Transformers compare query and key vectors using dot products?
+
+If you can explain the reasoning, not just quote the formula, you have understood the important parts of Day 3.
