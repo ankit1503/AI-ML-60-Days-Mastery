@@ -477,3 +477,53 @@ Tomorrow we will learn:
 - how to create a small image-like array and manipulate its pixels.
 
 This leads directly to tensors, which are the data structures used throughout PyTorch, CNNs, Transformers and SAM.
+
+
+---
+
+# Day 1 visual guide — learn the ideas with diagrams
+
+These diagrams are part of the lesson. Study each one, then explain it aloud without reading the caption.
+
+## Visual 1: AI, ML and Deep Learning
+
+![AI contains ML, and ML contains Deep Learning](images/ai-ml-dl-map.svg)
+
+Read from the outside inward:
+- AI is the largest field.
+- ML is one approach inside AI.
+- Deep Learning is one family of ML methods.
+- A rule-based chess/search system can be AI without being ML. A neural-network model is DL, ML and AI.
+
+## Visual 2: Traditional programming versus Machine Learning
+
+![Comparison of rule-based programming and machine learning](images/rule-based-vs-ml.svg)
+
+On the left, a developer chooses the threshold and the computer follows it. On the right, the developer supplies examples and a learning algorithm fits model parameters. ML still requires engineering decisions; it does not magically discover the task by itself.
+
+**Check yourself:** In our brightness function, who chose the number 128? If your answer is “the programmer”, you understand why it is rule-based.
+
+## Visual 3: The training loop
+
+![Training loop from examples to loss and optimizer](images/ml-training-loop.svg)
+
+Follow the arrows:
+1. Training data contains inputs and expected answers.
+2. The model produces predictions using its current weights.
+3. The loss function compares predictions with expected answers.
+4. The optimizer uses the error signal to update weights.
+5. The process repeats.
+
+During inference, the trained model receives a new input and predicts using fixed weights. It normally does not run the optimizer.
+
+## Visual 4: SAM inside a mobile application
+
+![Mobile image segmentation pipeline](images/sam-mobile-pipeline.svg)
+
+A user selects an image and gives a prompt. The app prepares tensors, the model runs, the output mask is converted back to image coordinates, and the UI draws the overlay. The app and model must agree on image size, channel order, normalization, tensor layout and coordinate conventions.
+
+This is a conceptual pipeline. Exact components and runtime placement depend on the phone, exported model and implementation.
+
+## Diagram-based revision exercise
+
+Without looking at the diagrams, draw four boxes for the AI/ML/DL hierarchy, the training loop and the mobile segmentation pipeline. For the rule-based comparison, write one sentence explaining who chooses the threshold. Then compare your drawing with these visuals and correct anything missing.
