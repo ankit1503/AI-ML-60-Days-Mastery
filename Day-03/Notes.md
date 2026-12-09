@@ -109,3 +109,878 @@ The first result is 1×10 + 2×20 = 50. The second is 3×10 + 4×20 = 110.
 4. Try multiplying a (2,3) matrix by a (4,) vector. Explain why it fails.
 
 **Bridge to attention:** Attention repeatedly compares query vectors with key vectors. Once you can write and debug dot products and matrix multiplication, the core attention calculation becomes much easier to understand.
+
+
+---
+
+# 10. Classroom expansion — understand linear algebra before using library functions
+
+Linear algebra is the language used by neural networks to transform numbers. A neural network does not learn by memorising a list of answers. It learns numerical parameters (weights and biases) that transform input features into useful outputs.
+
+## 10.1 What is a vector?
+
+A vector is an ordered list of numbers.
+
+    x = [2, 4, 6]
+
+Think of it as three measurements describing one object. In an ML model, the values might represent colour information, measurements, or learned features.
+
+A vector has:
+- values/components: 2, 4 and 6;
+- length: 3 components;
+- shape in NumPy/PyTorch: (3,);
+- dimension: 3.
+
+The word *dimension* can mean the number of components in a vector, while *rank/ndim* refers to the number of axes in an array. A vector with three components has shape (3,) and rank 1.
+
+## 10.2 What is a dot product?
+
+A dot product multiplies corresponding components and adds the products.
+
+For:
+
+    a = [1, 2, 3]
+    b = [4, 5, 6]
+
+Calculate:
+
+    a · b = 1×4 + 2×5 + 3×6
+          = 4 + 10 + 18
+          = 32
+
+![Dot product illustration](images/dot-product.svg)
+
+The two vectors must have the same number of components. The result is one number (a scalar).
+
+Why is this useful? A neuron can compare input features with learned weights by multiplying matching values and adding them. Attention uses dot products to compare query vectors with key vectors.
+
+## 10.3 What is a vector magnitude (norm)?
+
+A norm tells us the size or length of a vector.
+
+**L1 norm:** add the absolute values.
+
+    x = [3, -4]
+    L1 = |3| + |-4| = 7
+
+**L2 norm:** square each value, add them, then take the square root.
+
+    L2 = sqrt(3² + (-4)²)
+       = sqrt(9 + 16)
+       = 5
+
+L2 norm is the ordinary geometric length. A zero vector has norm zero.
+
+## 10.4 What is normalization?
+
+Normalization changes the magnitude of a non-zero vector to one by dividing every component by its L2 norm.
+
+    x = [3, 4]
+    norm = 5
+    normalized = [3/5, 4/5]
+               = [0.6, 0.8]
+
+The direction stays the same, but the length becomes one. Do not normalize every tensor automatically: use the normalization expected by the algorithm or model.
+
+## 10.5 What is cosine similarity?
+
+Cosine similarity compares the angle between two vectors:
+
+    cosine(a,b) = dot(a,b) / (norm(a) * norm(b))
+
+For non-zero vectors:
+- 1 means same direction;
+- 0 means perpendicular;
+- -1 means opposite direction.
+
+It focuses on direction rather than raw magnitude. Cosine similarity is commonly used for comparing embeddings. If either vector is zero, the formula is undefined; practical code should handle that case.
+
+## 10.6 What is a matrix?
+
+A matrix is a rectangular grid of numbers.
+
+    A = [[1, 2, 3],
+         [4, 5, 6]]
+
+Its shape is (2,3): two rows and three columns. A matrix can represent a group of vectors, a collection of image values, or a learned transformation.
+
+## 10.7 Matrix-vector multiplication
+
+A matrix can transform an input vector into an output vector.
+
+    A = [[1, 2],
+         [3, 4]]
+
+    x = [10, 20]
+
+    A @ x = [1×10 + 2×20,
+             3×10 + 4×20]
+          = [50, 110]
+
+Shape rule:
+
+    (2,2) @ (2,) -> (2,)
+
+The number of columns in the matrix must equal the length of the vector.
+
+## 10.8 Matrix-matrix multiplication
+
+If A has shape (m,n) and B has shape (n,p), then:
+
+    (m,n) @ (n,p) -> (m,p)
+
+![Matrix multiplication shape rule](images/matrix-multiplication-shapes.svg)
+
+The inside dimensions must match. The outside dimensions become the output shape.
+
+Example:
+
+    A = [[1, 2, 3],
+         [4, 5, 6]]
+
+    B = [[1, 0],
+         [0, 1],
+         [1, 1]]
+
+    A @ B = [[4, 5],
+             [10, 11]]
+
+A has shape (2,3), B has shape (3,2), and the output has shape (2,2).
+
+Matrix multiplication is generally not commutative: A @ B is usually not equal to B @ A. Sometimes one order is valid and the other is not.
+
+## 10.9 What is a transpose?
+
+Transpose swaps rows and columns for a 2D matrix.
+
+    A = [[1, 2, 3],
+         [4, 5, 6]]
+
+    A.T = [[1, 4],
+           [2, 5],
+           [3, 6]]
+
+The shape changes from (2,3) to (3,2).
+
+For a 2D matrix, transpose is straightforward. For higher-dimensional tensors, you need to be explicit about which axes are being swapped or reordered.
+
+## 10.10 What does orthogonal mean?
+
+Two vectors are orthogonal if their dot product is zero.
+
+    a = [1, 0]
+    b = [0, 1]
+
+    a · b = 1×0 + 0×1 = 0
+
+They point in perpendicular directions. In geometry, their projection onto each other is zero.
+
+---
+
+# 11. Python functions for implementing linear algebra
+
+Before NumPy, write the operations yourself. This helps you understand what library functions are doing.
+
+## 11.1 `sum()` — add values
+
+    values = [1, 2, 3, 4]
+    print(sum(values))
+
+Output:
+
+    10
+
+The dot product can be understood as multiply first, then sum.
+
+## 11.2 `abs()` — absolute value
+
+    print(abs(-7))
+
+Output:
+
+    7
+
+Absolute value removes the negative sign. It is used in L1 norm.
+
+## 11.3 `range()` — loop over indices
+
+    for i in range(3):
+        print(i)
+
+Output:
+
+    0
+    1
+    2
+
+range(3) produces indices 0, 1 and 2. It is useful when writing a dot product manually.
+
+## 11.4 `zip()` — iterate over two sequences together
+
+    a = [1, 2, 3]
+    b = [4, 5, 6]
+
+    for x, y in zip(a, b):
+        print(x, y)
+
+Output:
+
+    1 4
+    2 5
+    3 6
+
+zip pairs values at the same position. By default it stops when the shortest sequence ends, so validate lengths if unequal vectors should be rejected.
+
+## 11.5 Write dot product yourself
+
+    def dot_product(a, b):
+        if len(a) != len(b):
+            raise ValueError("Vectors must have equal lengths")
+
+        total = 0
+        for x, y in zip(a, b):
+            total += x * y
+        return total
+
+    print(dot_product([1, 2, 3], [4, 5, 6]))
+
+Output:
+
+    32
+
+Explanation:
+1. Check that both vectors have the same number of values.
+2. Start total at zero.
+3. zip pairs corresponding values.
+4. Multiply each pair.
+5. Add each product to total.
+6. Return the final scalar.
+
+---
+
+# 12. NumPy linear algebra functions
+
+Start with:
+
+    import numpy as np
+
+NumPy gives efficient operations over arrays. For numerical work, these are preferable to manually writing Python loops in most cases.
+
+## 12.1 `np.dot(a, b)` — dot product or matrix multiplication
+
+For two 1D vectors:
+
+    a = np.array([1, 2, 3])
+    b = np.array([4, 5, 6])
+    print(np.dot(a, b))
+
+Output:
+
+    32
+
+For 2D matrices, np.dot performs matrix multiplication. For clarity, the @ operator is often easier to read when you mean matrix multiplication.
+
+## 12.2 `np.matmul(a, b)` and `@`
+
+    A = np.array([[1, 2], [3, 4]])
+    B = np.array([[5, 6], [7, 8]])
+
+    print(np.matmul(A, B))
+    print(A @ B)
+
+Both produce:
+
+    [[19 22]
+     [43 50]]
+
+For 2D arrays, @ and np.matmul perform matrix multiplication. This is not element-by-element multiplication.
+
+## 12.3 `*` versus `@` — a critical difference
+
+    A = np.array([[1, 2],
+                  [3, 4]])
+    B = np.array([[5, 6],
+                  [7, 8]])
+
+    print(A * B)
+    print(A @ B)
+
+Output:
+
+    [[ 5 12]
+     [21 32]]
+
+    [[19 22]
+     [43 50]]
+
+- `*` multiplies matching elements (element-wise).
+- `@` performs matrix multiplication (row-by-column).
+
+This distinction is essential when implementing neural-network calculations.
+
+## 12.4 `np.linalg.norm()` — calculate vector or matrix norm
+
+    x = np.array([3.0, 4.0])
+    print(np.linalg.norm(x))
+
+Output:
+
+    5.0
+
+By default this calculates the Euclidean norm for a vector. NumPy also supports other norm types through the `ord` argument.
+
+    print(np.linalg.norm(x, ord=1))  # 7.0
+    print(np.linalg.norm(x, ord=2))  # 5.0
+
+## 12.5 `np.linalg.solve()` — solve a system of linear equations
+
+Suppose:
+
+    2x + y = 5
+    x + 3y = 6
+
+Represent it as A @ solution = b:
+
+    A = np.array([[2.0, 1.0],
+                  [1.0, 3.0]])
+    b = np.array([5.0, 6.0])
+
+    solution = np.linalg.solve(A, b)
+    print(solution)
+
+Output:
+
+    [1.8 1.4]
+
+This solves for x=1.8 and y=1.4. It requires a suitable square, non-singular coefficient matrix. It is usually preferable to explicitly calculating an inverse just to solve a system.
+
+## 12.6 `np.linalg.inv()` — matrix inverse
+
+    A = np.array([[2.0, 0.0],
+                  [0.0, 4.0]])
+    inverse = np.linalg.inv(A)
+    print(inverse)
+
+Output:
+
+    [[0.5  0.  ]
+     [0.   0.25]]
+
+An inverse matrix reverses a transformation when the matrix is invertible. Not every matrix has an inverse. In practical numerical code, use solve for solving A x = b rather than calculating inv(A) @ b.
+
+## 12.7 `np.linalg.det()` — determinant
+
+    A = np.array([[2.0, 0.0],
+                  [0.0, 4.0]])
+    print(np.linalg.det(A))
+
+Output:
+
+    8.0
+
+For a square matrix, a zero determinant means the matrix is singular and has no inverse. Determinants have deeper geometric meaning: they describe signed volume scaling.
+
+## 12.8 `np.linalg.svd()` — singular value decomposition
+
+    A = np.array([[3.0, 0.0],
+                  [0.0, 2.0]])
+    U, S, Vt = np.linalg.svd(A)
+
+    print(S)
+
+Output:
+
+    [3. 2.]
+
+SVD decomposes a matrix into factors that reveal important directions and scaling. It is used in dimensionality reduction, compression and numerical analysis. You do not need to master SVD today; understand what problem it helps solve.
+
+## 12.9 `np.mean()`, `np.sum()`, `np.min()`, `np.max()`
+
+    x = np.array([1.0, 2.0, 3.0, 4.0])
+    print(np.sum(x))   # 10.0
+    print(np.mean(x))  # 2.5
+    print(np.min(x))   # 1.0
+    print(np.max(x))   # 4.0
+
+These summary functions help inspect data and calculate simple statistics.
+
+---
+
+# 13. PyTorch functions for linear algebra
+
+Start with:
+
+    import torch
+
+## 13.1 `torch.dot()` — dot product of two 1D tensors
+
+    a = torch.tensor([1.0, 2.0, 3.0])
+    b = torch.tensor([4.0, 5.0, 6.0])
+
+    print(torch.dot(a, b))
+
+Output:
+
+    tensor(32.)
+
+torch.dot expects two 1D tensors with the same number of elements.
+
+## 13.2 `torch.matmul()` and `@` — matrix multiplication
+
+    A = torch.tensor([[1.0, 2.0],
+                      [3.0, 4.0]])
+    B = torch.tensor([[5.0, 6.0],
+                      [7.0, 8.0]])
+
+    print(torch.matmul(A, B))
+    print(A @ B)
+
+Output:
+
+    tensor([[19., 22.],
+            [43., 50.]])
+
+For 2D matrices, both perform matrix multiplication. torch.matmul also supports batched matrix multiplication with higher-dimensional tensors.
+
+## 13.3 `torch.mm()` — 2D matrix multiplication
+
+    A = torch.randn(2, 3)
+    B = torch.randn(3, 4)
+    C = torch.mm(A, B)
+    print(C.shape)
+
+Output:
+
+    torch.Size([2, 4])
+
+torch.mm is specifically for two 2D matrices. Use torch.matmul or @ when you need an operation that also supports batches.
+
+## 13.4 `torch.bmm()` — batched matrix multiplication
+
+    A = torch.randn(2, 3, 4)
+    B = torch.randn(2, 4, 5)
+    C = torch.bmm(A, B)
+    print(C.shape)
+
+Output:
+
+    torch.Size([2, 3, 5])
+
+There are two batches. In each batch, a (3,4) matrix multiplies a (4,5) matrix to produce (3,5). bmm requires 3D tensors with matching batch size. torch.matmul is more general and also supports broadcasting.
+
+## 13.5 `torch.linalg.vector_norm()` — vector norm
+
+    x = torch.tensor([3.0, 4.0])
+    print(torch.linalg.vector_norm(x))
+
+Output:
+
+    tensor(5.)
+
+This computes vector magnitude. You can specify the norm order:
+
+    print(torch.linalg.vector_norm(x, ord=1))  # tensor(7.)
+
+## 13.6 `torch.nn.functional.normalize()` — normalize along a dimension
+
+    import torch.nn.functional as F
+
+    x = torch.tensor([[3.0, 4.0]])
+    unit = F.normalize(x, p=2, dim=1)
+    print(unit)
+
+Output:
+
+    tensor([[0.6000, 0.8000]])
+
+dim=1 means normalize across the feature dimension of each row. F.normalize includes a small epsilon to avoid division by zero.
+
+## 13.7 `torch.nn.functional.cosine_similarity()` — compare vector directions
+
+    import torch.nn.functional as F
+
+    a = torch.tensor([[1.0, 0.0]])
+    b = torch.tensor([[0.8, 0.6]])
+
+    print(F.cosine_similarity(a, b, dim=1))
+
+Output:
+
+    tensor([0.8000])
+
+It computes cosine similarity along the selected dimension. In this example, the result is 0.8.
+
+## 13.8 `torch.sum()`, `torch.mean()` and `dim`
+
+    x = torch.tensor([[1.0, 2.0],
+                      [3.0, 4.0]])
+
+    print(torch.sum(x))       # tensor(10.)
+    print(torch.sum(x, dim=0))  # tensor([4., 6.])
+    print(torch.sum(x, dim=1))  # tensor([3., 7.])
+    print(torch.mean(x))      # tensor(2.5000)
+
+dim identifies which axis is reduced. This same idea appears in loss calculations, feature aggregation and attention.
+
+## 13.9 `torch.transpose()`, `torch.t()` and `permute()`
+
+    x = torch.arange(6).reshape(2, 3)
+    print(x.T.shape)                 # torch.Size([3, 2])
+    print(torch.transpose(x, 0, 1).shape)  # torch.Size([3, 2])
+
+For a 2D tensor, `.T` swaps rows and columns. `torch.t()` is also a 2D transpose operation. For a tensor with more axes, use `permute()` to specify the full axis order or `transpose(dim0, dim1)` to swap two axes.
+
+## 13.10 `torch.linalg.solve()` and `torch.linalg.inv()`
+
+    A = torch.tensor([[2.0, 1.0],
+                      [1.0, 3.0]])
+    b = torch.tensor([5.0, 6.0])
+
+    print(torch.linalg.solve(A, b))
+
+Output:
+
+    tensor([1.8000, 1.4000])
+
+As in NumPy, solve is the preferred direct operation for A x = b. An inverse exists only for an invertible matrix.
+
+---
+
+# 14. Broadcasting — why shapes can work without explicit loops
+
+Broadcasting allows compatible dimensions to behave as if expanded for an operation.
+
+Example:
+
+    matrix = torch.zeros((2, 3))
+    bias = torch.tensor([10.0, 20.0, 30.0])
+    print(matrix + bias)
+
+Output:
+
+    tensor([[10., 20., 30.],
+            [10., 20., 30.]])
+
+The vector of shape (3,) is applied to each row. PyTorch compares shapes from the right. Dimensions must be equal, or one of them must be 1, or one side must be missing.
+
+A second example:
+
+    x = torch.zeros((2, 3, 4))
+    y = torch.ones((4,))
+    print((x + y).shape)
+
+Output:
+
+    torch.Size([2, 3, 4])
+
+The trailing dimension 4 matches. The vector is applied across the last axis.
+
+An incompatible example:
+
+    a = torch.zeros((2, 3))
+    b = torch.zeros((4,))
+
+    # a + b raises a shape mismatch error
+
+The trailing dimensions 3 and 4 do not match and neither is 1.
+
+---
+
+# 15. Connection to a neural network layer
+
+A simple fully connected layer performs:
+
+    output = input @ weights + bias
+
+Suppose one input has 3 features and the layer has 2 output units:
+
+    input  shape = (1, 3)
+    weights shape = (3, 2)
+    bias shape = (2,)
+    output shape = (1, 2)
+
+Example:
+
+    x = torch.tensor([[1.0, 2.0, 3.0]])
+    W = torch.tensor([[1.0, 0.0],
+                      [0.0, 1.0],
+                      [1.0, 1.0]])
+    bias = torch.tensor([0.5, -0.5])
+
+    output = x @ W + bias
+    print(output)
+
+Output:
+
+    tensor([[4.5000, 4.5000]])
+
+This is the basic idea behind a linear layer. The weights and bias are learned during training. In PyTorch, the standard module is:
+
+    layer = torch.nn.Linear(in_features=3, out_features=2)
+    output = layer(x)
+    print(output.shape)  # torch.Size([1, 2])
+
+PyTorch stores the layer's weight matrix internally in shape (out_features, in_features), and performs the equivalent transformation. The module also owns a bias by default.
+
+---
+
+# 16. Complete practical lab — implement and compare linear algebra
+
+Save as `day3_linear_algebra_lab.py`.
+
+    import numpy as np
+    import torch
+    import torch.nn.functional as F
+
+    # 1. Vectors and dot product
+    a_np = np.array([1.0, 2.0, 3.0])
+    b_np = np.array([4.0, 5.0, 6.0])
+    print("NumPy dot:", np.dot(a_np, b_np))
+
+    a_t = torch.tensor([1.0, 2.0, 3.0])
+    b_t = torch.tensor([4.0, 5.0, 6.0])
+    print("PyTorch dot:", torch.dot(a_t, b_t).item())
+
+    # 2. Norm and unit normalization
+    vector = np.array([3.0, 4.0])
+    norm = np.linalg.norm(vector)
+    print("L2 norm:", norm)
+    print("Unit vector:", vector / norm)
+
+    # 3. Matrix multiplication
+    A = np.array([[1.0, 2.0, 3.0],
+                  [4.0, 5.0, 6.0]])
+    B = np.array([[1.0, 0.0],
+                  [0.0, 1.0],
+                  [1.0, 1.0]])
+    print("Matrix product:\\n", A @ B)
+
+    # 4. Show element-wise multiply is different
+    print("Element-wise A[:1] * A[:1]:", A[:1] * A[:1])
+
+    # 5. Batched matrix multiplication in PyTorch
+    batch_a = torch.randn(2, 3, 4)
+    batch_b = torch.randn(2, 4, 5)
+    batch_result = torch.bmm(batch_a, batch_b)
+    print("Batched result shape:", batch_result.shape)
+
+    # 6. Cosine similarity
+    left = torch.tensor([[1.0, 0.0]])
+    right = torch.tensor([[0.8, 0.6]])
+    print("Cosine similarity:",
+          F.cosine_similarity(left, right, dim=1).item())
+
+    # 7. Linear layer
+    layer = torch.nn.Linear(3, 2)
+    sample = torch.randn(4, 3)  # batch of 4, 3 features each
+    prediction = layer(sample)
+    print("Linear layer output shape:", prediction.shape)
+
+Expected key outputs:
+- NumPy dot: 32.0
+- PyTorch dot: 32.0
+- L2 norm: 5.0
+- Unit vector: [0.6 0.8]
+- Matrix product: [[4. 5.] [10. 11.]]
+- Batched result shape: torch.Size([2, 3, 5])
+- Cosine similarity: approximately 0.8
+- Linear layer output shape: torch.Size([4, 2])
+
+The random tensor values and learned layer values vary between runs. The shapes and deterministic calculations should match.
+
+---
+
+# 17. Assignment — solve first, then compare with the complete answers
+
+## Task 1 — Manual dot product
+
+Write a Python function that:
+- checks that vector lengths match;
+- multiplies corresponding values;
+- adds the products;
+- returns the result.
+
+Test with [2,-1,3] and [4,5,2].
+
+**Answer:** 2×4 + (-1)×5 + 3×2 = 8 - 5 + 6 = 9.
+
+## Task 2 — Norms
+
+For x=[3,4]:
+- calculate L1 norm;
+- calculate L2 norm;
+- normalize x using L2 norm.
+
+**Answer:** L1=7, L2=5, unit vector=[0.6,0.8].
+
+## Task 3 — Matrix multiplication shape
+
+A has shape (4,3), B has shape (3,5). What is the output shape?
+
+**Answer:** (4,5). The inner dimension 3 matches.
+
+## Task 4 — Find the invalid multiplication
+
+Can a matrix of shape (4,3) multiply a matrix of shape (2,5)?
+
+**Answer:** No. Inner dimensions 3 and 2 do not match.
+
+## Task 5 — Element-wise versus matrix multiplication
+
+Create two 2×2 matrices and print both A*B and A@B. Explain why the results differ.
+
+**Answer:** * multiplies corresponding positions; @ performs row-column dot products.
+
+## Task 6 — Cosine similarity
+
+Calculate cosine similarity between [1,0] and [0,1].
+
+**Answer:** 0. They are orthogonal.
+
+## Task 7 — Batch matrix multiplication
+
+Create tensors A=(2,3,4) and B=(2,4,6). Use torch.bmm. What is the output shape?
+
+**Answer:** (2,3,6).
+
+## Task 8 — Linear layer
+
+Create torch.nn.Linear(4,3). Pass a batch with shape (5,4). What is the output shape?
+
+**Answer:** (5,3): five examples, three output features each.
+
+## 17.1 Complete assignment solution code
+
+    import numpy as np
+    import torch
+    import torch.nn.functional as F
+
+    def manual_dot(a, b):
+        if len(a) != len(b):
+            raise ValueError("Vectors must have equal lengths")
+        total = 0
+        for x, y in zip(a, b):
+            total += x * y
+        return total
+
+    print("Task 1:", manual_dot([2, -1, 3], [4, 5, 2]))
+
+    x = np.array([3.0, 4.0])
+    l1 = np.linalg.norm(x, ord=1)
+    l2 = np.linalg.norm(x, ord=2)
+    unit = x / l2
+    print("Task 2:", l1, l2, unit)
+
+    A = torch.randn(4, 3)
+    B = torch.randn(3, 5)
+    print("Task 3:", (A @ B).shape)
+
+    try:
+        invalid = torch.randn(4, 3) @ torch.randn(2, 5)
+    except RuntimeError as error:
+        print("Task 4: multiplication rejected due to incompatible inner dimensions")
+
+    M = torch.tensor([[1.0, 2.0], [3.0, 4.0]])
+    N = torch.tensor([[5.0, 6.0], [7.0, 8.0]])
+    print("Task 5 element-wise:\\n", M * N)
+    print("Task 5 matrix product:\\n", M @ N)
+
+    u = torch.tensor([[1.0, 0.0]])
+    v = torch.tensor([[0.0, 1.0]])
+    print("Task 6:", F.cosine_similarity(u, v, dim=1))
+
+    batch_a = torch.randn(2, 3, 4)
+    batch_b = torch.randn(2, 4, 6)
+    print("Task 7:", torch.bmm(batch_a, batch_b).shape)
+
+    layer = torch.nn.Linear(4, 3)
+    batch = torch.randn(5, 4)
+    print("Task 8:", layer(batch).shape)
+
+Expected key output:
+
+    Task 1: 9
+    Task 2: 7.0 5.0 [0.6 0.8]
+    Task 3: torch.Size([4, 5])
+    Task 4: multiplication rejected due to incompatible inner dimensions
+    Task 7: torch.Size([2, 3, 6])
+    Task 8: torch.Size([5, 3])
+
+Task 5 values are deterministic because M and N are fixed:
+- Element-wise: [[5,12],[21,32]]
+- Matrix product: [[19,22],[43,50]]
+
+Task 6 returns a value equal to zero (up to floating-point representation).
+
+---
+
+# 18. Debugging checklist for linear algebra
+
+When an operation fails, inspect the shapes before changing the code.
+
+1. For dot product, check both vectors have equal length.
+2. For A @ B, check the last dimension of A matches the second-last dimension of B for matrices.
+3. Distinguish element-wise `*` from matrix multiplication `@`.
+4. Check dtype: integer, float32 and float64 may behave differently in mixed operations.
+5. Check device: tensors on CPU and GPU cannot generally be combined in one operation without moving them.
+6. For batched multiplication, check the batch dimensions correspond or are broadcastable when using matmul.
+7. For normalization, guard against zero vectors.
+8. When using a linear layer, input's last dimension must equal `in_features`.
+
+Useful inspection:
+
+    print("shape:", x.shape)
+    print("dtype:", x.dtype)
+    print("device:", x.device)
+
+---
+
+# 19. Interview questions with answers
+
+**1. What is a vector?** An ordered one-dimensional collection of numbers.
+
+**2. What is a dot product?** Multiply corresponding vector components and sum the products.
+
+**3. What is a norm?** A measure of vector magnitude or length.
+
+**4. L1 versus L2 norm?** L1 sums absolute values; L2 is the square root of the sum of squared values.
+
+**5. What is normalization?** Scaling a non-zero vector, often to unit length, by dividing by its norm.
+
+**6. What does cosine similarity measure?** The cosine of the angle between two non-zero vectors; it focuses on direction.
+
+**7. What does orthogonal mean?** The dot product is zero.
+
+**8. What is the matrix multiplication shape rule?** (m,n) @ (n,p) produces (m,p).
+
+**9. Is matrix multiplication commutative?** Generally no. AB is not usually BA.
+
+**10. Difference between * and @?** * is element-wise multiplication for arrays/tensors; @ is matrix multiplication.
+
+**11. What is broadcasting?** Compatible dimensions are logically expanded for an operation, avoiding explicit loops.
+
+**12. What does a linear layer do?** It computes a learned affine transformation: input multiplied by weights, then bias added.
+
+**13. Why use batched matrix multiplication?** To perform the same matrix operation independently for multiple examples in a batch.
+
+**14. Why is dot product important in attention?** It measures query-key compatibility and forms the attention score matrix.
+
+---
+
+# 20. Day 3 completion checklist
+
+You are ready for Day 4 when you can:
+- calculate a dot product manually;
+- explain L1 and L2 norms;
+- normalize a non-zero vector;
+- explain cosine similarity and orthogonality;
+- multiply compatible matrices and predict output shape;
+- distinguish element-wise multiplication from matrix multiplication;
+- explain broadcasting;
+- use NumPy and PyTorch linear algebra functions;
+- explain how a linear layer transforms features;
+- describe why attention needs query-key dot products.
+
+## Next lesson — Day 4
+
+Day 4 covers probability and statistics: mean, median, variance, standard deviation, distributions, probability, conditional probability, Bayes' theorem and softmax. These concepts help us understand model scores, uncertainty and classification.
